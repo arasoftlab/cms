@@ -1,0 +1,72 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold"><%= @page.title %></h1>
+  <div class="flex space-x-2">
+    <%= link_to "편집", edit_admin_page_path(@page), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <%= link_to "목록", admin_pages_path, class: "border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-50" %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-lg font-semibold mb-4">페이지 내용</h2>
+      <div class="prose max-w-none">
+        <%= raw @page.content %>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4">페이지 정보</h3>
+      <dl class="space-y-3">
+        <div>
+          <dt class="text-sm text-gray-500">슬러그</dt>
+          <dd class="font-medium">/<%= @page.slug %></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">상태</dt>
+          <dd>
+            <% if @page.published? %>
+              <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">발행됨</span>
+            <% elsif @page.draft? %>
+              <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">초안</span>
+            <% else %>
+              <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">보관됨</span>
+            <% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">발행일</dt>
+          <dd class="font-medium"><%= @page.published_at&.strftime("%Y-%m-%d %H:%M") || "-" %></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">생성일</dt>
+          <dd class="font-medium"><%= @page.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">수정일</dt>
+          <dd class="font-medium"><%= @page.updated_at.strftime("%Y-%m-%d %H:%M") %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <% if @page.featured_image.attached? %>
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">대표 이미지</h3>
+        <div style="background: #f3f4f6; border-radius: 8px; padding: 8px; display: flex; align-items: center; justify-content: center; max-height: 250px; overflow: hidden;">
+          <% begin %>
+            <%= image_tag @page.featured_image, style: "max-width: 100%; max-height: 230px; width: auto; height: auto; object-fit: contain; border-radius: 6px;" %>
+          <% rescue => e %>
+            <div style="display: flex; flex-direction: column; align-items: center; color: #9ca3af; padding: 40px;">
+              <svg style="width: 48px; height: 48px; margin-bottom: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span style="font-size: 13px;">이미지를 불러올 수 없습니다</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

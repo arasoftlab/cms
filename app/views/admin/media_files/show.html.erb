@@ -1,0 +1,39 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold"><%= @media_file.name %></h1>
+  <div class="flex space-x-2">
+    <%= link_to "편집", edit_admin_media_file_path(@media_file), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <%= link_to "목록", admin_media_files_path, class: "border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-50" %>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+  <% if @media_file.file.attached? %>
+    <% if @media_file.image? %>
+      <%= image_tag @media_file.file, class: "max-w-full rounded mb-4" %>
+    <% end %>
+    
+    <dl class="grid grid-cols-2 gap-4">
+      <div>
+        <dt class="text-sm text-gray-500">파일명</dt>
+        <dd class="font-medium"><%= @media_file.file.filename %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">파일 크기</dt>
+        <dd class="font-medium"><%= number_to_human_size(@media_file.file.byte_size) %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">MIME 타입</dt>
+        <dd class="font-medium"><%= @media_file.file.content_type %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">대체 텍스트</dt>
+        <dd class="font-medium"><%= @media_file.alt_text || "-" %></dd>
+      </div>
+    </dl>
+
+    <div class="mt-4 p-3 bg-gray-100 rounded">
+      <p class="text-sm text-gray-600 mb-1">파일 URL:</p>
+      <code class="text-sm break-all"><%= url_for(@media_file.file) %></code>
+    </div>
+  <% end %>
+</div>

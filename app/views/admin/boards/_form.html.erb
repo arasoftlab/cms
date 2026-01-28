@@ -1,0 +1,159 @@
+<%= form_with model: [:admin, @board], class: "space-y-6" do |f| %>
+  <% if @board.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded">
+      <h3 class="font-bold mb-2">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside">
+        <% @board.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="mb-4">
+          <%= f.label :name, "게시판 이름", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "예: 공지사항" %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :identifier, "식별자", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :identifier, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono", placeholder: "예: notice" %>
+          <p class="text-sm text-gray-500 mt-1">URL에 사용됩니다. 영문 소문자, 숫자, 언더스코어만 사용하세요.</p>
+        </div>
+
+        <div>
+          <%= f.label :description, "설명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :description, rows: 3, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "게시판에 대한 설명을 입력하세요." %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">설정</h3>
+        
+        <div class="mb-4">
+          <%= f.label :board_type, "게시판 유형", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :board_type, [["일반 게시판", "general"], ["갤러리", "gallery"], ["FAQ", "faq"], ["Q&A", "qna"]], {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :posts_per_page, "페이지당 게시글 수", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :posts_per_page, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", min: 5, max: 100 %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :position, "순서", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :position, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :display_location, "노출 위치", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :display_location, [["메인 사이트", "main_site"], ["인트라넷", "intranet"], ["모두 노출", "both"]], {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div class="space-y-3">
+          <%= f.label :active, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :active, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">활성화</span>
+          <% end %>
+
+          <%= f.label :require_login, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :require_login, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">로그인 필수</span>
+          <% end %>
+
+          <%= f.label :allow_comments, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_comments, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">댓글 허용</span>
+          <% end %>
+
+          <%= f.label :use_category, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :use_category, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">카테고리 사용</span>
+          <% end %>
+        </div>
+        <p class="text-xs text-gray-500 mt-3">로그인 필수 게시판은 사용자별 권한 관리가 적용됩니다.</p>
+      </div>
+
+      <!-- 사용자 기능 설정 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">사용자 기능</h3>
+        
+        <div class="space-y-3">
+          <%= f.label :allow_user_post, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_user_post, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">글쓰기 허용</span>
+          <% end %>
+
+          <%= f.label :allow_edit, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_edit, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">글 수정 허용</span>
+          <% end %>
+
+          <%= f.label :allow_delete, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_delete, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">글 삭제 허용</span>
+          <% end %>
+
+          <%= f.label :allow_print, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_print, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">인쇄 허용</span>
+          <% end %>
+
+          <%= f.label :allow_attachments, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_attachments, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">파일 첨부 허용</span>
+          <% end %>
+
+          <div class="ml-6">
+            <%= f.label :max_attachments, "최대 첨부파일 수", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.number_field :max_attachments, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", min: 1, max: 20 %>
+          </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-3">수정/삭제 허용 시 사용자는 글 작성 시 비밀번호를 입력해야 합니다.</p>
+      </div>
+
+      <!-- 엑셀 기능 설정 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">엑셀 기능</h3>
+        
+        <div class="space-y-3">
+          <%= f.label :allow_excel_download, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_excel_download, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">엑셀 다운로드 허용</span>
+          <% end %>
+
+          <%= f.label :allow_excel_upload, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :allow_excel_upload, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">엑셀 업로드 허용</span>
+          <% end %>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">사용자가 게시글 목록을 엑셀 파일로 다운로드/업로드할 수 있습니다.</p>
+      </div>
+
+      <!-- API 설정 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">API 설정</h3>
+        
+        <div class="space-y-3">
+          <%= f.label :api_enabled, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :api_enabled, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">API 접근 허용</span>
+          <% end %>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">외부 시스템에서 API를 통해 이 게시판의 데이터를 조회할 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_boards_path, class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @board.new_record? ? "게시판 생성" : "게시판 수정", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>

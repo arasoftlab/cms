@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <title><%= content_for(:title) || "CMS" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="CMS">
+    <meta name="mobile-web-app-capable" content="yes">
+    <% if content_for?(:meta_description) %>
+      <meta name="description" content="<%= yield :meta_description %>">
+    <% end %>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <style>
+      /* 컨텐츠 내 이미지 반응형 처리 */
+      .content-area img,
+      article img,
+      .prose img {
+        max-width: 100%;
+        height: auto;
+      }
+      
+      /* 헤더 로고 이미지 */
+      header .header-logo img {
+        max-height: 48px;
+        width: auto;
+        object-fit: contain;
+      }
+    </style>
+    
+    <%= yield :tinymce %>
+  </head>
+
+  <body class="min-h-screen flex flex-col">
+    <%# 공통 헤더 %>
+    <% unless content_for?(:hide_header) %>
+      <%= render "shared/header" %>
+    <% end %>
+
+    <%# Flash Messages %>
+    <% if notice %>
+      <div class="bg-green-100 border-b border-green-400 text-green-700 px-4 py-3">
+        <div class="container mx-auto"><%= notice %></div>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="bg-red-100 border-b border-red-400 text-red-700 px-4 py-3">
+        <div class="container mx-auto"><%= alert %></div>
+      </div>
+    <% end %>
+
+    <%# Main Content %>
+    <div class="flex-1">
+      <%= yield %>
+    </div>
+
+    <%# 공통 푸터 %>
+    <% unless content_for?(:hide_footer) %>
+      <%= render "shared/footer" %>
+    <% end %>
+  </body>
+</html>

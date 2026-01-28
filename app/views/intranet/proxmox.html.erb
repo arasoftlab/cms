@@ -1,0 +1,267 @@
+<% content_for :page_title, "Proxmox 상태" %>
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span>Proxmox 상태</span>
+<% end %>
+
+<% if @proxmox_servers.any? %>
+  <% @proxmox_servers.each do |server| %>
+    <% data = @dashboard_data[server.id] %>
+    <% nodes = data[:nodes] %>
+    <% vms = data[:vms] %>
+    <% containers = data[:containers] %>
+    <% storage = data[:storage] %>
+
+    <div class="intranet-card" style="margin-bottom: 24px;">
+      <!-- 서버 헤더 -->
+      <div style="padding: 24px 28px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+              <svg style="width: 28px; height: 28px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+              </svg>
+            </div>
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700; color: white; margin: 0;"><%= server.name %></h2>
+              <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;"><%= server.host %>:<%= server.port %></p>
+            </div>
+          </div>
+          <% if nodes[:success] %>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border-radius: 20px; font-size: 14px; font-weight: 500;">
+              <span style="width: 8px; height: 8px; background: #4ade80; border-radius: 50%;"></span>
+              연결됨
+            </span>
+          <% else %>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border-radius: 20px; font-size: 14px; font-weight: 500;">
+              <span style="width: 8px; height: 8px; background: #f87171; border-radius: 50%;"></span>
+              연결 실패
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <% if nodes[:success] %>
+        <!-- 노드 상태 -->
+        <div style="padding: 24px 28px; border-bottom: 1px solid #f1f5f9;">
+          <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
+            <svg style="width: 20px; height: 20px; color: #10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+            노드 (<%= nodes[:data].count %>)
+          </h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+            <% nodes[:data].each do |node| %>
+              <div style="background: #f8fafc; border-radius: 12px; padding: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                  <h4 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0;"><%= node['node'] %></h4>
+                  <% if node['status'] == 'online' %>
+                    <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #dcfce7; color: #16a34a;">
+                      <span style="width: 5px; height: 5px; background: #16a34a; border-radius: 50%;"></span>
+                      온라인
+                    </span>
+                  <% else %>
+                    <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #fef2f2; color: #dc2626;">오프라인</span>
+                  <% end %>
+                </div>
+                
+                <% if node['cpu'] && node['maxcpu'] %>
+                  <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                      <span style="color: #64748b;">CPU</span>
+                      <span style="color: #1e293b; font-weight: 500;"><%= (node['cpu'].to_f * 100).round(1) %>%</span>
+                    </div>
+                    <div style="height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
+                      <div style="height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 3px; width: <%= (node['cpu'].to_f * 100).round %>%;"></div>
+                    </div>
+                  </div>
+                <% end %>
+                
+                <% if node['mem'] && node['maxmem'] %>
+                  <% mem_percent = (node['mem'].to_f / node['maxmem'].to_f * 100).round(1) %>
+                  <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                      <span style="color: #64748b;">메모리</span>
+                      <span style="color: #1e293b; font-weight: 500;"><%= mem_percent %>%</span>
+                    </div>
+                    <div style="height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
+                      <div style="height: 100%; background: linear-gradient(90deg, #10b981, #059669); border-radius: 3px; width: <%= mem_percent %>%;"></div>
+                    </div>
+                  </div>
+                <% end %>
+
+                <div style="display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                  <div style="text-align: center; flex: 1;">
+                    <p style="font-size: 11px; color: #94a3b8; margin: 0;">CPU</p>
+                    <p style="font-size: 14px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= node['maxcpu'] %> 코어</p>
+                  </div>
+                  <div style="text-align: center; flex: 1;">
+                    <p style="font-size: 11px; color: #94a3b8; margin: 0;">메모리</p>
+                    <p style="font-size: 14px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= node['maxmem'] ? number_to_human_size(node['maxmem']) : '-' %></p>
+                  </div>
+                  <% if node['uptime'] %>
+                    <div style="text-align: center; flex: 1;">
+                      <p style="font-size: 11px; color: #94a3b8; margin: 0;">가동시간</p>
+                      <p style="font-size: 14px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= distance_of_time_in_words(node['uptime'].to_i) %></p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- VM 및 컨테이너 요약 -->
+        <div style="padding: 24px 28px;">
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <!-- VM 통계 -->
+            <% if vms[:success] %>
+              <% running_vms = vms[:data].count { |vm| vm['status'] == 'running' } %>
+              <% stopped_vms = vms[:data].count { |vm| vm['status'] == 'stopped' } %>
+              <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 12px; padding: 20px; color: white;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div>
+                    <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 0;">가상 머신</p>
+                    <p style="font-size: 28px; font-weight: 700; margin: 4px 0 0 0;"><%= vms[:data].count %></p>
+                  </div>
+                  <svg style="width: 40px; height: 40px; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin: 8px 0 0 0;">
+                  <span style="color: #4ade80;"><%= running_vms %> 실행</span> · 
+                  <span><%= stopped_vms %> 정지</span>
+                </p>
+              </div>
+            <% end %>
+
+            <!-- 컨테이너 통계 -->
+            <% if containers[:success] %>
+              <% running_cts = containers[:data].count { |ct| ct['status'] == 'running' } %>
+              <% stopped_cts = containers[:data].count { |ct| ct['status'] == 'stopped' } %>
+              <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; color: white;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div>
+                    <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 0;">컨테이너</p>
+                    <p style="font-size: 28px; font-weight: 700; margin: 4px 0 0 0;"><%= containers[:data].count %></p>
+                  </div>
+                  <svg style="width: 40px; height: 40px; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                </div>
+                <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin: 8px 0 0 0;">
+                  <span style="color: #4ade80;"><%= running_cts %> 실행</span> · 
+                  <span><%= stopped_cts %> 정지</span>
+                </p>
+              </div>
+            <% end %>
+
+            <!-- 노드 통계 -->
+            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 12px; padding: 20px; color: white;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 0;">노드</p>
+                  <p style="font-size: 28px; font-weight: 700; margin: 4px 0 0 0;"><%= nodes[:data].count %></p>
+                </div>
+                <svg style="width: 40px; height: 40px; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                </svg>
+              </div>
+              <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin: 8px 0 0 0;">
+                <span style="color: #4ade80;"><%= nodes[:data].count { |n| n['status'] == 'online' } %> 온라인</span>
+              </p>
+            </div>
+
+            <!-- 스토리지 통계 -->
+            <% if storage[:success] && storage[:data].any? %>
+              <% total_storage = storage[:data].sum { |s| s['total'].to_i } %>
+              <% used_storage = storage[:data].sum { |s| s['used'].to_i } %>
+              <% storage_percent = total_storage > 0 ? (used_storage.to_f / total_storage.to_f * 100).round : 0 %>
+              <div style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 12px; padding: 20px; color: white;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div>
+                    <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 0;">스토리지</p>
+                    <p style="font-size: 28px; font-weight: 700; margin: 4px 0 0 0;"><%= storage_percent %>%</p>
+                  </div>
+                  <svg style="width: 40px; height: 40px; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                  </svg>
+                </div>
+                <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin: 8px 0 0 0;">
+                  <%= number_to_human_size(used_storage) %> / <%= number_to_human_size(total_storage) %>
+                </p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- VM 목록 -->
+        <% if vms[:success] && vms[:data].any? %>
+          <div style="padding: 0 28px 24px 28px;">
+            <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0 0 12px 0;">가상 머신 목록</h3>
+            <div style="background: #f8fafc; border-radius: 10px; overflow: hidden;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr>
+                    <th style="padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f1f5f9;">ID</th>
+                    <th style="padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f1f5f9;">이름</th>
+                    <th style="padding: 10px 16px; text-align: center; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f1f5f9;">상태</th>
+                    <th style="padding: 10px 16px; text-align: center; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f1f5f9;">CPU</th>
+                    <th style="padding: 10px 16px; text-align: center; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f1f5f9;">메모리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% vms[:data].sort_by { |vm| vm['vmid'].to_i }.first(10).each do |vm| %>
+                    <tr style="border-top: 1px solid #e2e8f0;">
+                      <td style="padding: 10px 16px; font-size: 13px; font-weight: 600; color: #1e293b;"><%= vm['vmid'] %></td>
+                      <td style="padding: 10px 16px; font-size: 13px; color: #475569;"><%= vm['name'] %></td>
+                      <td style="padding: 10px 16px; text-align: center;">
+                        <% if vm['status'] == 'running' %>
+                          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: 10px; font-weight: 500; border-radius: 10px; background: #dcfce7; color: #16a34a;">
+                            <span style="width: 4px; height: 4px; background: #16a34a; border-radius: 50%;"></span>실행 중
+                          </span>
+                        <% else %>
+                          <span style="padding: 2px 8px; font-size: 10px; font-weight: 500; border-radius: 10px; background: #f1f5f9; color: #64748b;">정지</span>
+                        <% end %>
+                      </td>
+                      <td style="padding: 10px 16px; text-align: center; font-size: 12px; color: #64748b;"><%= vm['cpus'] || '-' %></td>
+                      <td style="padding: 10px 16px; text-align: center; font-size: 12px; color: #64748b;"><%= vm['maxmem'] ? number_to_human_size(vm['maxmem']) : '-' %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+              <% if vms[:data].count > 10 %>
+                <div style="padding: 10px 16px; background: #f1f5f9; text-align: center; font-size: 12px; color: #64748b;">
+                  외 <%= vms[:data].count - 10 %>개 더 있음
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+      <% else %>
+        <!-- 연결 실패 -->
+        <div style="padding: 60px 20px; text-align: center;">
+          <div style="width: 64px; height: 64px; margin: 0 auto 16px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <svg style="width: 32px; height: 32px; color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">연결 실패</h3>
+          <p style="font-size: 14px; color: #94a3b8; margin: 0;"><%= nodes[:error] %></p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="intranet-card" style="padding: 80px 20px; text-align: center;">
+    <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <svg style="width: 40px; height: 40px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+      </svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">등록된 Proxmox 서버가 없습니다</h3>
+    <p style="font-size: 14px; color: #94a3b8; margin: 0;">관리자에게 문의하여 Proxmox 서버를 등록해주세요.</p>
+  </div>
+<% end %>

@@ -1,0 +1,59 @@
+#!/bin/bash
+
+# CMS 배포 스크립트
+# 사용법: bin/deploy [환경]
+# 예: bin/deploy production
+
+set -e
+
+ENV=${1:-production}
+APP_DIR=$(dirname "$(dirname "$(readlink -f "$0")")")
+
+echo "======================================"
+echo "CMS 배포 스크립트"
+echo "환경: $ENV"
+echo "디렉토리: $APP_DIR"
+echo "======================================"
+
+cd "$APP_DIR"
+
+# 환경 변수 확인
+if [ -z "$RAILS_MASTER_KEY" ]; then
+    if [ -f config/master.key ]; then
+        export RAILS_MASTER_KEY=$(cat config/master.key)
+    else
+        echo "오류: RAILS_MASTER_KEY가 설정되지 않았습니다."
+        echo "config/master.key 파일을 생성하거나 환경 변수를 설정하세요."
+        exit 1
+    fi
+fi
+
+echo ""
+echo "1. 의존성 설치 중..."
+bundle config set --local deployment 'true'
+bundle config set --local without 'development test'
+bundle install --quiet
+
+echo ""
+echo "2. 데이터베이스 마이그레이션 중..."
+RAILS_ENV=$ENV bin/rails db:prepare
+
+echo ""
+echo "3. 에셋 컴파일 중..."
+RAILS_ENV=$ENV bin/rails assets:precompile
+
+echo ""
+echo "4. 캐시 정리 중..."
+RAILS_ENV=$ENV bin/rails tmp:clear
+
+echo ""
+echo "======================================"
+echo "배포 완료!"
+echo "======================================"
+echo ""
+echo "서버 시작 명령:"
+echo "  RAILS_ENV=$ENV bin/rails server"
+echo ""
+echo "또는 Puma로 시작:"
+echo "  RAILS_ENV=$ENV bundle exec puma -C config/puma.rb"
+echo ""

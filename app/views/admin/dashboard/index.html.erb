@@ -1,0 +1,103 @@
+<h1 class="text-2xl font-bold mb-6">대시보드</h1>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-gray-500 text-sm">전체 페이지</p>
+        <p class="text-2xl font-semibold"><%= @pages_count %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-green-100 text-green-600">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-gray-500 text-sm">발행된 페이지</p>
+        <p class="text-2xl font-semibold"><%= @published_pages_count %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"></path>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-gray-500 text-sm">컨텐츠 블록</p>
+        <p class="text-2xl font-semibold"><%= @content_blocks_count %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-gray-500 text-sm">미디어 파일</p>
+        <p class="text-2xl font-semibold"><%= @media_files_count %></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Pages -->
+<div class="bg-white rounded-lg shadow">
+  <div class="p-6 border-b">
+    <h2 class="text-lg font-semibold">최근 수정된 페이지</h2>
+  </div>
+  <div class="p-6">
+    <% if @recent_pages.any? %>
+      <table class="w-full">
+        <thead>
+          <tr class="text-left text-gray-500 text-sm">
+            <th class="pb-3">제목</th>
+            <th class="pb-3">상태</th>
+            <th class="pb-3">수정일</th>
+            <th class="pb-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_pages.each do |page| %>
+            <tr class="border-t">
+              <td class="py-3"><%= page.title %></td>
+              <td class="py-3">
+                <% if page.published? %>
+                  <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">발행됨</span>
+                <% elsif page.draft? %>
+                  <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">초안</span>
+                <% else %>
+                  <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">보관됨</span>
+                <% end %>
+              </td>
+              <td class="py-3 text-gray-500 text-sm"><%= page.updated_at.strftime("%Y-%m-%d %H:%M") %></td>
+              <td class="py-3 text-right">
+                <%= link_to "편집", edit_admin_page_path(page), class: "text-blue-600 hover:text-blue-800" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-gray-500">아직 페이지가 없습니다.</p>
+    <% end %>
+  </div>
+</div>

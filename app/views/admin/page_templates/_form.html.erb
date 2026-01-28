@@ -1,0 +1,361 @@
+<%= form_with model: [:admin, @page_template], class: "space-y-6" do |f| %>
+  <% if @page_template.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded">
+      <h3 class="font-bold mb-2">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside">
+        <% @page_template.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="mb-4">
+          <%= f.label :name, "템플릿 이름", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, id: "template-name", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "예: 블로그 포스트" %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :identifier, "식별자", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :identifier, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono", placeholder: "예: blog_post" %>
+          <p class="text-sm text-gray-500 mt-1">영문 소문자, 숫자, 언더스코어만 사용하세요.</p>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :description, "설명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :description, rows: 2, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "이 템플릿의 용도를 설명하세요." %>
+        </div>
+
+        <div>
+          <%= f.label :html_structure, "HTML 구조", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :html_structure, id: "html-structure", rows: 20, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "HTML 템플릿 구조를 입력하세요..." %>
+          <p class="text-sm text-gray-500 mt-1">아래 플레이스홀더를 사용하여 동적 콘텐츠를 삽입할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <!-- 플레이스홀더 안내 -->
+      <div class="bg-blue-50 rounded-lg p-4">
+        <h4 class="font-semibold text-blue-800 mb-2">사용 가능한 플레이스홀더</h4>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+          <% PageTemplate::PLACEHOLDERS.each do |placeholder, description| %>
+            <div class="bg-white rounded p-2 cursor-pointer hover:bg-blue-100 transition-colors placeholder-item" data-placeholder="<%= placeholder %>">
+              <code class="text-blue-600 font-mono text-xs"><%= placeholder %></code>
+              <span class="text-gray-600 text-xs block"><%= description %></span>
+            </div>
+          <% end %>
+        </div>
+        <p class="text-xs text-blue-600 mt-2">* 플레이스홀더를 클릭하면 HTML 구조에 삽입됩니다.</p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">설정</h3>
+        
+        <div class="mb-4">
+          <%= f.label :active, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :active, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">활성화</span>
+          <% end %>
+          <p class="text-sm text-gray-500 mt-1">비활성화된 템플릿은 선택할 수 없습니다.</p>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :position, "순서", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :position, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "0" %>
+        </div>
+
+        <div>
+          <%= f.label :css_classes, "CSS 클래스", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :css_classes, id: "css-classes", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "예: blog-template wide-content" %>
+          <p class="text-sm text-gray-500 mt-1">페이지 wrapper에 추가될 CSS 클래스</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">썸네일</h3>
+        
+        <%= f.label :thumbnail, "이미지 URL", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_field :thumbnail, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "https://..." %>
+        <p class="text-sm text-gray-500 mt-1">템플릿 미리보기 이미지 URL</p>
+        
+        <% if @page_template.thumbnail.present? %>
+          <div class="mt-3 bg-gray-100 p-2 rounded">
+            <img src="<%= @page_template.thumbnail %>" alt="미리보기" class="w-full max-h-48 object-contain rounded border">
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_page_templates_path, class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @page_template.new_record? ? "템플릿 생성" : "템플릿 수정", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>
+
+<% content_for :modal do %>
+<!-- 미리보기 모달 -->
+<div id="preview-modal" style="position: fixed; inset: 0; z-index: 9999; display: none; overflow-y: auto;">
+  <!-- 배경 오버레이 -->
+  <div id="preview-overlay" style="position: fixed; inset: 0; background-color: rgba(0,0,0,0.6);"></div>
+  
+  <!-- 모달 컨테이너 (중앙 정렬 및 스크롤) -->
+  <div style="position: relative; min-height: 100%; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start;">
+    <!-- 미리보기 모달 박스 -->
+    <div id="preview-panel" style="position: relative; width: 100%; max-width: 1200px; background: white; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); margin: auto;">
+      <!-- 헤더 -->
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; border-radius: 12px 12px 0 0;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <h3 style="font-size: 18px; font-weight: 600; color: #1f2937; margin: 0;">템플릿 미리보기</h3>
+          <span style="font-size: 14px; color: #6b7280;" id="preview-template-name"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <!-- 뷰포트 크기 선택 -->
+          <div style="display: flex; align-items: center; gap: 4px; background: #e5e7eb; border-radius: 8px; padding: 4px;">
+            <button type="button" class="viewport-btn" data-width="100%" style="padding: 6px 12px; border-radius: 6px; font-size: 12px; border: none; cursor: pointer; background: white; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+              데스크톱
+            </button>
+            <button type="button" class="viewport-btn" data-width="768px" style="padding: 6px 12px; border-radius: 6px; font-size: 12px; border: none; cursor: pointer; background: transparent; color: #4b5563;">
+              태블릿
+            </button>
+            <button type="button" class="viewport-btn" data-width="375px" style="padding: 6px 12px; border-radius: 6px; font-size: 12px; border: none; cursor: pointer; background: transparent; color: #4b5563;">
+              모바일
+            </button>
+          </div>
+          
+          <!-- 닫기 버튼 -->
+          <button type="button" id="close-preview" style="background-color: #EF4444; color: white; padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 14px;">
+            <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            닫기
+          </button>
+        </div>
+      </div>
+      
+      <!-- 미리보기 컨텐츠 -->
+      <div style="padding: 24px; background: #f3f4f6;">
+        <div id="preview-container" style="margin: 0 auto; transition: width 0.3s ease; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; width: 100%;">
+          <iframe id="preview-iframe" style="width: 100%; min-height: 500px; border: none; display: block;"></iframe>
+        </div>
+      </div>
+      
+      <!-- 샘플 데이터 설정 -->
+      <div style="border-top: 1px solid #e5e7eb; background: #f9fafb; padding: 20px 24px; border-radius: 0 0 12px 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <h4 style="font-size: 14px; font-weight: 600; color: #374151; margin: 0;">샘플 데이터 설정</h4>
+          <button type="button" id="toggle-sample-data" style="font-size: 14px; color: #2563eb; background: none; border: none; cursor: pointer; font-weight: 500;">
+            설정 펼치기 ▼
+          </button>
+        </div>
+        <div id="sample-data-panel" style="display: none;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 500; color: #4b5563; margin-bottom: 4px;">제목</label>
+              <input type="text" id="sample-title" value="샘플 페이지 제목" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 500; color: #4b5563; margin-bottom: 4px;">발행일</label>
+              <input type="text" id="sample-date" value="2026년 01월 22일" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+            </div>
+            <div style="grid-column: span 2;">
+              <label style="display: block; font-size: 12px; font-weight: 500; color: #4b5563; margin-bottom: 4px;">내용</label>
+              <textarea id="sample-content" rows="3" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; resize: vertical;"><p class="text-lg text-gray-600 mb-4">이것은 샘플 컨텐츠입니다. 실제 페이지에서는 이 부분에 페이지 내용이 표시됩니다.</p><p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></textarea>
+            </div>
+            <div style="grid-column: span 2;">
+              <label style="display: block; font-size: 12px; font-weight: 500; color: #4b5563; margin-bottom: 4px;">대표 이미지 URL</label>
+              <input type="text" id="sample-image" value="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&h=600&fit=crop" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // Turbo와 호환되도록 즉시 실행
+  function initPreview() {
+    const togglePreviewBtn = document.getElementById('toggle-preview-header');
+    const previewBtnText = document.getElementById('preview-btn-text-header');
+    const previewModal = document.getElementById('preview-modal');
+    const previewOverlay = document.getElementById('preview-overlay');
+    const closePreviewBtn = document.getElementById('close-preview');
+    const previewIframe = document.getElementById('preview-iframe');
+    const previewContainer = document.getElementById('preview-container');
+    const previewTemplateName = document.getElementById('preview-template-name');
+    const htmlStructure = document.getElementById('html-structure');
+    const templateName = document.getElementById('template-name');
+    const cssClasses = document.getElementById('css-classes');
+    const viewportBtns = document.querySelectorAll('.viewport-btn');
+    const toggleSampleDataBtn = document.getElementById('toggle-sample-data');
+    const sampleDataPanel = document.getElementById('sample-data-panel');
+    const placeholderItems = document.querySelectorAll('.placeholder-item');
+    
+    // 요소가 없으면 종료
+    if (!togglePreviewBtn || !previewModal) {
+      console.log('Preview elements not found - togglePreviewBtn:', !!togglePreviewBtn, 'previewModal:', !!previewModal);
+      return;
+    }
+    
+    // 샘플 데이터 입력 필드
+    const sampleTitle = document.getElementById('sample-title');
+    const sampleDate = document.getElementById('sample-date');
+    const sampleContent = document.getElementById('sample-content');
+    const sampleImage = document.getElementById('sample-image');
+    
+    let isPreviewOpen = false;
+    let updateTimeout = null;
+    
+    // 미리보기 업데이트
+    function updatePreview() {
+      if (!isPreviewOpen) return;
+      
+      let html = htmlStructure.value || '<p class="text-gray-500 text-center py-12">HTML 구조를 입력하세요...</p>';
+      const classes = cssClasses ? cssClasses.value : '';
+      const name = templateName ? templateName.value : '새 템플릿';
+      
+      // 샘플 데이터로 플레이스홀더 치환
+      html = html.replace(/\{\{title\}\}/g, sampleTitle.value);
+      html = html.replace(/\{\{content\}\}/g, sampleContent.value);
+      html = html.replace(/\{\{published_at\}\}/g, sampleDate.value);
+      html = html.replace(/\{\{meta_title\}\}/g, sampleTitle.value);
+      html = html.replace(/\{\{meta_description\}\}/g, '샘플 메타 설명입니다.');
+      
+      // 대표 이미지 처리
+      if (sampleImage.value) {
+        html = html.replace(/\{\{featured_image\}\}/g, '<img src="' + sampleImage.value + '" alt="대표 이미지" class="w-full h-auto">');
+      } else {
+        html = html.replace(/\{\{featured_image\}\}/g, '<div class="bg-gray-200 h-48 flex items-center justify-center text-gray-400">이미지 없음</div>');
+      }
+      
+      previewTemplateName.textContent = name;
+      
+      // iframe 내용 업데이트 - script 태그 분리
+      const tailwindScript = 'https://cdn.tailwindcss.com';
+      const iframeContent = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="' + tailwindScript + '"></scr' + 'ipt><style>body{margin:0;padding:0;}.prose{max-width:65ch;}.prose p{margin-bottom:1em;line-height:1.75;}.prose h1,.prose h2,.prose h3{font-weight:700;margin-top:1.5em;margin-bottom:0.5em;}.prose h1{font-size:2.25em;}.prose h2{font-size:1.5em;}.prose h3{font-size:1.25em;}</style></head><body><div class="' + classes + '">' + html + '</div></body></html>';
+      
+      previewIframe.srcdoc = iframeContent;
+    }
+    
+    // 디바운스된 업데이트
+    function debouncedUpdatePreview() {
+      if (updateTimeout) {
+        clearTimeout(updateTimeout);
+      }
+      updateTimeout = setTimeout(updatePreview, 300);
+    }
+    
+    // 미리보기 열기/닫기
+    function openPreview() {
+      previewModal.style.display = 'block';
+      document.body.style.overflow = 'hidden';
+      isPreviewOpen = true;
+      if (previewBtnText) previewBtnText.textContent = '미리보기 닫기';
+      updatePreview();
+    }
+    
+    function closePreview() {
+      previewModal.style.display = 'none';
+      document.body.style.overflow = '';
+      isPreviewOpen = false;
+      if (previewBtnText) previewBtnText.textContent = '미리보기 열기';
+    }
+    
+    // 이벤트 리스너 등록
+    togglePreviewBtn.onclick = function(e) {
+      e.preventDefault();
+      if (isPreviewOpen) {
+        closePreview();
+      } else {
+        openPreview();
+      }
+    };
+    
+    // 오버레이 클릭 시 닫기
+    previewOverlay.onclick = function(e) {
+      closePreview();
+    };
+    
+    closePreviewBtn.onclick = function(e) {
+      e.preventDefault();
+      closePreview();
+    };
+    
+    // ESC 키로 닫기
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && isPreviewOpen) {
+        closePreview();
+      }
+    });
+    
+    // 뷰포트 크기 변경
+    viewportBtns.forEach(function(btn) {
+      btn.onclick = function(e) {
+        e.preventDefault();
+        const width = this.dataset.width;
+        previewContainer.style.width = width;
+        
+        viewportBtns.forEach(function(b) {
+          b.style.background = 'transparent';
+          b.style.boxShadow = 'none';
+          b.style.color = '#4b5563';
+        });
+        this.style.background = 'white';
+        this.style.boxShadow = '0 1px 2px rgba(0,0,0,0.1)';
+        this.style.color = '#1f2937';
+      };
+    });
+    
+    // 샘플 데이터 패널 토글
+    let sampleDataOpen = false;
+    toggleSampleDataBtn.onclick = function(e) {
+      e.preventDefault();
+      sampleDataOpen = !sampleDataOpen;
+      sampleDataPanel.style.display = sampleDataOpen ? 'block' : 'none';
+      this.textContent = sampleDataOpen ? '설정 접기 ▲' : '설정 펼치기 ▼';
+    };
+    
+    // 플레이스홀더 클릭 시 삽입
+    placeholderItems.forEach(function(item) {
+      item.onclick = function() {
+        const placeholder = this.dataset.placeholder;
+        const textarea = htmlStructure;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const text = textarea.value;
+        
+        textarea.value = text.substring(0, start) + placeholder + text.substring(end);
+        textarea.selectionStart = textarea.selectionEnd = start + placeholder.length;
+        textarea.focus();
+        
+        if (isPreviewOpen) {
+          debouncedUpdatePreview();
+        }
+      };
+    });
+    
+    // 입력 필드 변경 시 미리보기 업데이트
+    htmlStructure.oninput = debouncedUpdatePreview;
+    if (templateName) templateName.oninput = debouncedUpdatePreview;
+    if (cssClasses) cssClasses.oninput = debouncedUpdatePreview;
+    sampleTitle.oninput = debouncedUpdatePreview;
+    sampleDate.oninput = debouncedUpdatePreview;
+    sampleContent.oninput = debouncedUpdatePreview;
+    sampleImage.oninput = debouncedUpdatePreview;
+    
+    console.log('Preview initialized successfully');
+  }
+  
+  // 즉시 실행 및 Turbo 이벤트에서도 실행
+  initPreview();
+  document.addEventListener('turbo:load', initPreview);
+  document.addEventListener('turbo:render', initPreview);
+</script>
+<% end %>

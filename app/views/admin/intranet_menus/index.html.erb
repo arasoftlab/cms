@@ -1,0 +1,214 @@
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">인트라넷 메뉴 관리</h1>
+    <p class="text-gray-500">인트라넷 사이드바 메뉴를 관리합니다.</p>
+  </div>
+  <div class="flex gap-2">
+    <% if @menus.empty? %>
+      <%= link_to create_defaults_admin_intranet_menus_path, 
+          data: { turbo_method: :post, turbo_confirm: "기본 메뉴를 생성하시겠습니까?" },
+          class: "px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700" do %>
+        기본 메뉴 생성
+      <% end %>
+    <% end %>
+    <%= link_to new_admin_intranet_menu_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" do %>
+      <span class="flex items-center">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        새 메뉴 추가
+      </span>
+    <% end %>
+  </div>
+</div>
+
+<% if @menus.any? %>
+  <div class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b bg-gray-50">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-600">총 <%= @menus.count %>개 메뉴</span>
+        <span class="text-xs text-gray-500">드래그하여 순서를 변경하거나 화살표 버튼을 사용하세요.</span>
+      </div>
+    </div>
+    
+    <table class="w-full">
+      <thead class="bg-gray-50">
+        <tr class="text-left text-gray-500 text-sm">
+          <th class="p-4 w-12">순서</th>
+          <th class="p-4">메뉴명</th>
+          <th class="p-4">유형</th>
+          <th class="p-4">경로</th>
+          <th class="p-4 w-20">상태</th>
+          <th class="p-4 w-48">작업</th>
+        </tr>
+      </thead>
+      <tbody id="menu-list">
+        <% @menus.each do |menu| %>
+          <tr class="border-t hover:bg-gray-50" data-menu-id="<%= menu.id %>">
+            <td class="p-4 text-center">
+              <div class="flex flex-col items-center gap-1">
+                <%= link_to move_up_admin_intranet_menu_path(menu), 
+                    data: { turbo_method: :post },
+                    class: "text-gray-400 hover:text-gray-600" do %>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                  </svg>
+                <% end %>
+                <span class="text-xs text-gray-400"><%= menu.position %></span>
+                <%= link_to move_down_admin_intranet_menu_path(menu), 
+                    data: { turbo_method: :post },
+                    class: "text-gray-400 hover:text-gray-600" do %>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                <% end %>
+              </div>
+            </td>
+            <td class="p-4">
+              <div class="flex items-center">
+                <% if menu.icon.present? %>
+                  <span class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded mr-3">
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <%= menu.icon_svg.html_safe %>
+                    </svg>
+                  </span>
+                <% end %>
+                <div>
+                  <div class="font-medium" style="padding-left: <%= menu.ancestors_count * 20 %>px;">
+                    <% if menu.ancestors_count > 0 %>
+                      <span class="text-gray-400 mr-1">└</span>
+                    <% end %>
+                    <%= menu.name %>
+                  </div>
+                  <% if menu.description.present? %>
+                    <div class="text-xs text-gray-500"><%= menu.description %></div>
+                  <% end %>
+                </div>
+              </div>
+            </td>
+            <td class="p-4">
+              <% case menu.menu_type %>
+              <% when 'link' %>
+                <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">링크</span>
+              <% when 'header' %>
+                <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">헤더</span>
+              <% when 'divider' %>
+                <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">구분선</span>
+              <% when 'external_board' %>
+                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">외부게시판</span>
+              <% end %>
+            </td>
+            <td class="p-4">
+              <% if menu.menu_type == 'external_board' && menu.external_board.present? %>
+                <span class="text-sm text-gray-600">
+                  <%= menu.external_board.display_title %>
+                  <span class="text-xs text-gray-400">(외부)</span>
+                </span>
+              <% elsif menu.path.present? %>
+                <code class="text-sm bg-gray-100 px-2 py-1 rounded"><%= menu.path %></code>
+              <% else %>
+                <span class="text-gray-400">-</span>
+              <% end %>
+            </td>
+            <td class="p-4">
+              <%= link_to toggle_active_admin_intranet_menu_path(menu),
+                  data: { turbo_method: :post },
+                  class: "inline-block" do %>
+                <% if menu.active? %>
+                  <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 hover:bg-green-200">활성</span>
+                <% else %>
+                  <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 hover:bg-red-200">비활성</span>
+                <% end %>
+              <% end %>
+            </td>
+            <td class="p-4">
+              <div class="flex gap-2">
+                <%= link_to new_admin_intranet_menu_path(parent_id: menu.id),
+                    class: "px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200",
+                    title: "하위 메뉴 추가" do %>
+                  + 하위
+                <% end %>
+                <%= link_to edit_admin_intranet_menu_path(menu),
+                    class: "px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200" do %>
+                  수정
+                <% end %>
+                <%= link_to admin_intranet_menu_path(menu),
+                    data: { turbo_method: :delete, turbo_confirm: "정말 삭제하시겠습니까? 하위 메뉴도 함께 삭제됩니다." },
+                    class: "px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200" do %>
+                  삭제
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="bg-white rounded-lg shadow p-8 text-center">
+    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">등록된 메뉴가 없습니다</h3>
+    <p class="text-gray-500 mb-4">새 메뉴를 추가하거나 기본 메뉴를 생성하세요.</p>
+    <div class="flex justify-center gap-3">
+      <%= link_to create_defaults_admin_intranet_menus_path, 
+          data: { turbo_method: :post },
+          class: "px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700" do %>
+        기본 메뉴 생성
+      <% end %>
+      <%= link_to new_admin_intranet_menu_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" do %>
+        새 메뉴 추가
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<!-- 미리보기 섹션 -->
+<div class="mt-6 bg-white rounded-lg shadow">
+  <div class="p-4 border-b">
+    <h2 class="text-lg font-semibold">사이드바 미리보기</h2>
+  </div>
+  <div class="p-4">
+    <div style="width: 250px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border-radius: 8px; padding: 16px;">
+      <nav>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+          <% IntranetMenu.active_tree.each do |menu| %>
+            <% if menu.menu_type == 'header' %>
+              <li style="padding: 8px 12px; margin-top: 12px;">
+                <span style="color: #94a3b8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                  <%= menu.name %>
+                </span>
+              </li>
+              <% menu.children.active.ordered.each do |child| %>
+                <li>
+                  <span style="display: flex; align-items: center; padding: 8px 12px; color: #e2e8f0; font-size: 14px; border-radius: 6px;">
+                    <% if child.icon.present? %>
+                      <svg style="width: 20px; height: 20px; margin-right: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= child.icon_svg.html_safe %>
+                      </svg>
+                    <% end %>
+                    <%= child.name %>
+                  </span>
+                </li>
+              <% end %>
+            <% elsif menu.menu_type == 'divider' %>
+              <li style="border-bottom: 1px solid #334155; margin: 8px 12px;"></li>
+            <% elsif menu.parent_id.nil? %>
+              <li>
+                <span style="display: flex; align-items: center; padding: 8px 12px; color: #e2e8f0; font-size: 14px; border-radius: 6px;">
+                  <% if menu.icon.present? %>
+                    <svg style="width: 20px; height: 20px; margin-right: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <%= menu.icon_svg.html_safe %>
+                    </svg>
+                  <% end %>
+                  <%= menu.name %>
+                </span>
+              </li>
+            <% end %>
+          <% end %>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

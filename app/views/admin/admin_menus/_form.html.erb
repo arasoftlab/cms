@@ -1,0 +1,105 @@
+<%= form_with model: [:admin, @menu], local: true, class: "space-y-6" do |f| %>
+  <% if @menu.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded p-4">
+      <h3 class="text-red-800 font-medium">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside text-red-600 text-sm mt-2">
+        <% @menu.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-4">기본 정보</h3>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">메뉴명 *</label>
+          <%= f.text_field :name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "메뉴 이름" %>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">메뉴 유형</label>
+          <%= f.select :menu_type, AdminMenu::MENU_TYPES.map { |k, v| [v, k] }, {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", id: "menu_type_select" %>
+        </div>
+
+        <div id="path_field">
+          <label class="block text-sm font-medium text-gray-700 mb-1">경로 (URL)</label>
+          <%= f.text_field :path, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "/admin/example" %>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">상위 메뉴</label>
+          <%= f.select :parent_id, @parent_options, { include_blank: "없음 (최상위)" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">설명</label>
+          <%= f.text_field :description, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "메뉴 설명 (선택사항)" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-4">표시 설정</h3>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">아이콘</label>
+          <div class="grid grid-cols-6 gap-2 mb-2">
+            <% AdminMenu::DEFAULT_ICONS.each do |key, svg| %>
+              <label class="cursor-pointer">
+                <input type="radio" name="admin_menu[icon]" value="<%= key %>" 
+                       class="sr-only icon-radio" <%= 'checked' if @menu.icon == key %>>
+                <div class="p-2 border rounded hover:bg-gray-50 flex items-center justify-center icon-option">
+                  <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <%= svg.html_safe %>
+                  </svg>
+                </div>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">순서</label>
+          <%= f.number_field :position, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", min: 0 %>
+        </div>
+
+        <div class="flex items-center">
+          <%= f.check_box :active, class: "h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" %>
+          <label class="ml-2 text-sm text-gray-700">활성화</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-3">
+    <%= link_to "취소", admin_menus_path(anchor: 'admin-menu'), class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @menu.new_record? ? "메뉴 추가" : "메뉴 수정", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>
+
+<style>
+  input.icon-radio:checked + .icon-option {
+    background-color: #dbeafe;
+    border-color: #3b82f6;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const menuTypeSelect = document.getElementById('menu_type_select');
+  const pathField = document.getElementById('path_field');
+
+  function updateFieldVisibility() {
+    const menuType = menuTypeSelect.value;
+    pathField.style.display = (menuType === 'divider' || menuType === 'header') ? 'none' : 'block';
+  }
+
+  menuTypeSelect.addEventListener('change', updateFieldVisibility);
+  updateFieldVisibility();
+});
+</script>

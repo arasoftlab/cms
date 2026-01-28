@@ -1,0 +1,188 @@
+<% content_for :page_title, @board.name %>
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span><%= @board.name %></span>
+<% end %>
+
+<div class="intranet-card">
+  <!-- 게시판 헤더 -->
+  <div style="padding: 24px 28px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="font-size: 22px; font-weight: 700; color: white; margin: 0;"><%= @board.name %></h1>
+        <% if @board.description.present? %>
+          <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 8px 0 0 0;"><%= @board.description %></p>
+        <% end %>
+      </div>
+      
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <% if @board.allow_excel_download? %>
+          <%= link_to intranet_export_board_posts_path(@board, format: :xlsx), style: "display: inline-flex; align-items: center; padding: 10px 16px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,0.2); color: white; border-radius: 8px; text-decoration: none;", onmouseover: "this.style.background='rgba(255,255,255,0.3)'", onmouseout: "this.style.background='rgba(255,255,255,0.2)'" do %>
+            <svg style="width: 16px; height: 16px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            엑셀
+          <% end %>
+        <% end %>
+        
+        <% if @board.allow_user_post? %>
+          <%= link_to intranet_new_board_post_path(@board), style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: white; color: #6366f1; border-radius: 8px; text-decoration: none;", onmouseover: "this.style.background='#f1f5f9'", onmouseout: "this.style.background='white'" do %>
+            <svg style="width: 16px; height: 16px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            글쓰기
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 업로드 폼 (숨김) -->
+  <% if @board.allow_excel_upload? %>
+    <div id="excel-upload-form" class="hidden" style="background: #f8fafc; padding: 20px 28px; border-bottom: 1px solid #e2e8f0;">
+      <%= form_with url: intranet_import_board_posts_path(@board), method: :post, multipart: true, style: "display: flex; flex-wrap: wrap; align-items: center; gap: 16px;" do |f| %>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <%= f.file_field :file, accept: ".xlsx,.xls", style: "font-size: 14px; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; background: white;" %>
+          <%= f.submit "업로드", style: "padding: 10px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;" %>
+        </div>
+        <%= link_to intranet_template_board_posts_path(@board, format: :xlsx), style: "font-size: 14px; color: #6366f1; text-decoration: none;" do %>
+          템플릿 다운로드
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- 검색 및 옵션 바 -->
+  <div style="padding: 16px 28px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; white-space: nowrap;">
+    <!-- 왼쪽: 총건수 -->
+    <span style="font-size: 14px; color: #475569;">
+      총 <span style="font-weight: 700; color: #6366f1;"><%= @posts.total_count %></span>건
+    </span>
+    
+    <!-- 가운데: 검색 -->
+    <%= form_with url: intranet_board_posts_path(@board), method: :get, local: true, style: "display: flex; align-items: center; gap: 6px; margin: 0;" do %>
+      <select name="search_type" style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; background: white; color: #475569;">
+        <option value="all" <%= 'selected' if @search_type == 'all' %>>전체</option>
+        <option value="title" <%= 'selected' if @search_type == 'title' %>>제목</option>
+        <option value="content" <%= 'selected' if @search_type == 'content' %>>내용</option>
+        <option value="author" <%= 'selected' if @search_type == 'author' %>>작성자</option>
+      </select>
+      <input type="text" name="q" value="<%= @search_keyword %>" placeholder="검색어" 
+             style="padding: 8px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; width: 200px;">
+      <button type="submit" style="padding: 8px 16px; background: #6366f1; color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer;">검색</button>
+      <% if @search_keyword.present? %>
+        <%= link_to "초기화", intranet_board_posts_path(@board), style: "font-size: 13px; color: #64748b; text-decoration: none; margin-left: 4px;" %>
+      <% end %>
+    <% end %>
+    
+    <!-- 오른쪽: 엑셀 업로드 버튼 -->
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <% if @board.allow_excel_upload? %>
+        <button type="button" onclick="document.getElementById('excel-upload-form').classList.toggle('hidden')" style="display: inline-flex; align-items: center; padding: 8px 14px; font-size: 13px; font-weight: 500; background: #f1f5f9; color: #475569; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer;">
+          <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          엑셀 업로드
+        </button>
+      <% end %>
+    </div>
+  </div>
+  
+  <% if @search_keyword.present? %>
+    <div style="padding: 14px 28px; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-bottom: 1px solid #bfdbfe;">
+      <span style="font-size: 14px; color: #1e40af;">
+        "<strong><%= @search_keyword %></strong>" 검색 결과: <strong><%= @posts.total_count %></strong>건
+      </span>
+    </div>
+  <% end %>
+
+  <!-- 공지사항 -->
+  <% if @notices.any? %>
+    <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-bottom: 1px solid #fcd34d;">
+      <% @notices.each do |notice| %>
+        <div style="padding: 14px 28px; display: flex; align-items: center; border-bottom: 1px solid rgba(251, 191, 36, 0.3);">
+          <span style="display: inline-flex; align-items: center; padding: 4px 12px; font-size: 11px; font-weight: 600; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border-radius: 20px; margin-right: 14px;">
+            <svg style="width: 12px; height: 12px; margin-right: 4px;" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 3a1 1 0 00-1.447-.894L8.763 6H5a3 3 0 000 6h.28l1.771 5.316A1 1 0 008 18h1a1 1 0 001-1v-4.382l6.553 3.276A1 1 0 0018 15V3z" clip-rule="evenodd" />
+            </svg>
+            공지
+          </span>
+          <%= link_to notice.title, intranet_board_post_path(@board, notice), style: "font-weight: 600; color: #92400e; text-decoration: none; flex: 1;" %>
+          <span style="font-size: 13px; color: #b45309;"><%= notice.created_at.strftime("%Y-%m-%d") %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- 게시글 목록 -->
+  <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+    <colgroup>
+      <col style="width: 70px;">
+      <col style="width: auto;">
+      <col style="width: 120px;">
+      <col style="width: 120px;">
+      <col style="width: 80px;">
+    </colgroup>
+    <thead>
+      <tr style="background: #f8fafc;">
+        <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">번호</th>
+        <th style="padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">제목</th>
+        <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">작성자</th>
+        <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">작성일</th>
+        <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">조회</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @posts.each_with_index do |post, index| %>
+        <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;"
+            onmouseover="this.style.backgroundColor='#f8fafc'"
+            onmouseout="this.style.backgroundColor='white'">
+          <td style="padding: 14px 16px; text-align: center; font-size: 13px; color: #94a3b8;">
+            <%= @posts.total_count - (@posts.current_page - 1) * @posts.limit_value - index %>
+          </td>
+          <td style="padding: 14px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <%= link_to intranet_board_post_path(@board, post), style: "text-decoration: none; display: flex; align-items: center;" do %>
+              <span style="font-weight: 500; color: #1e293b; overflow: hidden; text-overflow: ellipsis;"><%= post.title %></span>
+              <% if post.attachments.attached? %>
+                <svg style="flex-shrink: 0; width: 16px; height: 16px; color: #6366f1; margin-left: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                </svg>
+              <% end %>
+            <% end %>
+          </td>
+          <td style="padding: 14px 16px; text-align: center; font-size: 14px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= post.author_name %></td>
+          <td style="padding: 14px 16px; text-align: center; font-size: 13px; color: #94a3b8;"><%= post.created_at.strftime("%Y-%m-%d") %></td>
+          <td style="padding: 14px 16px; text-align: center; font-size: 13px; color: #94a3b8;"><%= post.view_count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @posts.empty? %>
+    <div style="padding: 80px 20px; text-align: center;">
+      <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 40px; height: 40px; color: #cbd5e1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">등록된 게시글이 없습니다</h3>
+      <p style="font-size: 14px; color: #94a3b8; margin: 0 0 20px 0;">첫 번째 게시글을 작성해보세요.</p>
+      <% if @board.allow_user_post? %>
+        <%= link_to intranet_new_board_post_path(@board), style: "display: inline-flex; align-items: center; padding: 12px 24px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+          <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          글쓰기
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- 페이지네이션 -->
+  <% if @posts.total_pages > 1 %>
+    <div style="padding: 20px 28px; border-top: 1px solid #f1f5f9; display: flex; justify-content: center;">
+      <%= paginate @posts %>
+    </div>
+  <% end %>
+</div>

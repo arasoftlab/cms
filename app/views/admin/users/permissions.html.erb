@@ -1,0 +1,144 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_users_path, style: "font-size: 13px; color: var(--text-muted-color, #6b7280); text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; display: inline; vertical-align: middle;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        사용자 목록
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 0;">권한 관리</h1>
+    <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">
+      <span style="font-weight: 500; color: var(--primary-color, #3b82f6);"><%= @user.name %></span> (<%= @user.email %>)
+    </p>
+  </div>
+</div>
+
+<%= form_with url: permissions_admin_user_path(@user), method: :patch do |f| %>
+  <!-- 인트라넷 권한 -->
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); padding: 24px; margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; margin-bottom: 16px;">
+      <span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 10px; margin-right: 12px;">
+        <svg style="width: 20px; height: 20px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+      </span>
+      <h2 style="font-size: 18px; font-weight: 600; color: var(--text-color, #1f2937); margin: 0;">인트라넷 접근 권한</h2>
+    </div>
+    <label style="display: flex; align-items: center; cursor: pointer; padding: 16px; background: #f9fafb; border-radius: 8px;">
+      <input type="checkbox" name="intranet_access" value="1" 
+             <%= 'checked' if @user.intranet_permission&.can_access? %>
+             style="width: 20px; height: 20px; margin-right: 12px; cursor: pointer;">
+      <div>
+        <span style="font-size: 14px; font-weight: 500; color: var(--text-color, #374151);">인트라넷 접근 허용</span>
+        <p style="font-size: 12px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">체크하면 사용자가 인트라넷에 접근할 수 있습니다.</p>
+      </div>
+    </label>
+  </div>
+
+  <!-- 게시판 권한 -->
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); margin-bottom: 24px; overflow: hidden;">
+    <div style="padding: 20px 24px; background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+      <div style="display: flex; align-items: center;">
+        <svg style="width: 20px; height: 20px; color: white; margin-right: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <div>
+          <h2 style="font-size: 18px; font-weight: 600; color: white; margin: 0;">게시판별 권한</h2>
+          <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">로그인 필수 게시판에 대한 권한을 설정합니다.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+        <thead>
+          <tr style="background: #f9fafb;">
+            <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">게시판</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">열람</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">글쓰기</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">수정</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">삭제</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">인쇄</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">엑셀 다운</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">엑셀 업로드</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @boards.each_with_index do |board, index| %>
+            <% permission = @user.board_permissions.find_by(board: board) %>
+            <tr style="border-bottom: 1px solid #f3f4f6; transition: background-color 0.15s;<%= index.even? ? '' : ' background: #fafafa;' %>"
+                onmouseover="this.style.backgroundColor='#f0f9ff'"
+                onmouseout="this.style.backgroundColor='<%= index.even? ? 'white' : '#fafafa' %>'">
+              <td style="padding: 12px 16px;">
+                <div style="font-weight: 500; color: var(--text-color, #1f2937);"><%= board.name %></div>
+                <div style="display: flex; gap: 6px; margin-top: 4px;">
+                  <span style="display: inline-block; padding: 2px 8px; font-size: 10px; font-weight: 500; border-radius: 10px; background: <%= board.require_login? ? '#fef3c7' : '#d1fae5' %>; color: <%= board.require_login? ? '#b45309' : '#059669' %>;">
+                    <%= board.require_login? ? "로그인 필수" : "공개" %>
+                  </span>
+                  <% if board.display_location_intranet? || board.display_location_both? %>
+                    <span style="display: inline-block; padding: 2px 8px; font-size: 10px; font-weight: 500; border-radius: 10px; background: #dbeafe; color: #1d4ed8;">인트라넷</span>
+                  <% end %>
+                </div>
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_view]" value="1"
+                       <%= 'checked' if permission&.can_view? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_write]" value="1"
+                       <%= 'checked' if permission&.can_write? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_edit]" value="1"
+                       <%= 'checked' if permission&.can_edit? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_delete]" value="1"
+                       <%= 'checked' if permission&.can_delete? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_print]" value="1"
+                       <%= 'checked' if permission&.can_print? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_excel_download]" value="1"
+                       <%= 'checked' if permission&.can_excel_download? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <input type="checkbox" name="board_permissions[<%= board.id %>][can_excel_upload]" value="1"
+                       <%= 'checked' if permission&.can_excel_upload? %>
+                       style="width: 18px; height: 18px; cursor: pointer;">
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    
+    <% if @boards.empty? %>
+      <div style="padding: 40px 20px; text-align: center;">
+        <svg style="width: 48px; height: 48px; margin: 0 auto 16px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <p style="color: var(--text-muted-color, #6b7280);">등록된 게시판이 없습니다.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <div style="display: flex; justify-content: flex-end; gap: 12px;">
+    <%= link_to admin_users_path, 
+        style: "display: inline-flex; align-items: center; padding: 12px 20px; font-size: 14px; font-weight: 500; background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none;" do %>
+      취소
+    <% end %>
+    <%= f.submit "저장", 
+        style: "display: inline-flex; align-items: center; padding: 12px 24px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, #2563eb 100%); color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);" %>
+  </div>
+<% end %>

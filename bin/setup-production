@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# CMS 프로덕션 초기 설정 스크립트
+# 사용법: bin/setup-production
+
+set -e
+
+APP_DIR=$(dirname "$(dirname "$(readlink -f "$0")")")
+cd "$APP_DIR"
+
+echo "======================================"
+echo "CMS 프로덕션 초기 설정"
+echo "======================================"
+
+# master.key 확인/생성
+if [ ! -f config/master.key ]; then
+    echo ""
+    echo "master.key 파일이 없습니다."
+    echo "새로운 키를 생성하거나 기존 키를 입력하세요."
+    echo ""
+    read -p "새로운 키를 생성하시겠습니까? (y/n): " CREATE_KEY
+    
+    if [ "$CREATE_KEY" = "y" ]; then
+        echo "새로운 credentials 생성 중..."
+        EDITOR="cat" bin/rails credentials:edit > /dev/null 2>&1 || true
+        echo "master.key가 생성되었습니다: $(cat config/master.key)"
+    else
+        read -p "master.key 값을 입력하세요: " MASTER_KEY
+        echo "$MASTER_KEY" > config/master.key
+        chmod 600 config/master.key
+    fi
+fi
+
+export RAILS_MASTER_KEY=$(cat config/master.key)
+export RAILS_ENV=production
+
+echo ""
+echo "1. 의존성 설치 중..."
+bundle config set --local deployment 'true'
+bundle config set --local without 'development test'
+bundle install
+
+echo ""
+echo "2. 데이터베이스 설정 중..."
+bin/rails db:prepare
+
+echo ""
+echo "3. 시드 데이터 생성 중..."
+bin/rails db:seed
+
+echo ""
+echo "4. 에셋 컴파일 중..."
+bin/rails assets:precompile
+
+echo ""
+echo "======================================"
+echo "초기 설정 완료!"
+echo "======================================"
+echo ""
+echo "관리자 계정:"
+echo "  URL: http://your-domain/admin/login"
+echo "  이메일: admin@example.com"
+echo "  비밀번호: password123"
+echo ""
+echo "중요: 배포 후 관리자 비밀번호를 변경하세요!"
+echo ""
+echo "서버 시작:"
+echo "  RAILS_ENV=production bin/rails server -b 0.0.0.0 -p 3000"
+echo ""

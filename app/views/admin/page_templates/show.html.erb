@@ -1,0 +1,102 @@
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h1 class="text-2xl font-bold"><%= @page_template.name %></h1>
+    <p class="text-gray-500 font-mono"><%= @page_template.identifier %></p>
+  </div>
+  <div class="flex space-x-2">
+    <%= link_to "편집", edit_admin_page_template_path(@page_template), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <%= link_to "목록", admin_page_templates_path, class: "bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400" %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-6">
+    <!-- HTML 구조 미리보기 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4">HTML 구조</h3>
+      <% if @page_template.html_structure.present? %>
+        <pre class="bg-gray-900 text-gray-100 p-4 rounded overflow-x-auto text-sm"><code><%= @page_template.html_structure %></code></pre>
+      <% else %>
+        <p class="text-gray-500">HTML 구조가 설정되지 않았습니다.</p>
+      <% end %>
+    </div>
+
+    <!-- 사용 가능한 플레이스홀더 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4">사용 가능한 플레이스홀더</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <% PageTemplate::PLACEHOLDERS.each do |placeholder, description| %>
+          <div class="flex items-center space-x-2 p-2 bg-gray-50 rounded">
+            <code class="text-blue-600 font-mono text-sm"><%= placeholder %></code>
+            <span class="text-gray-500 text-sm">- <%= description %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <!-- 템플릿 정보 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4">템플릿 정보</h3>
+      
+      <dl class="space-y-3">
+        <div>
+          <dt class="text-sm text-gray-500">상태</dt>
+          <dd>
+            <% if @page_template.active? %>
+              <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">활성</span>
+            <% else %>
+              <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">비활성</span>
+            <% end %>
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-sm text-gray-500">순서</dt>
+          <dd><%= @page_template.position %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm text-gray-500">CSS 클래스</dt>
+          <dd><code class="text-sm"><%= @page_template.css_classes.presence || "-" %></code></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm text-gray-500">설명</dt>
+          <dd class="text-sm"><%= @page_template.description.presence || "-" %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm text-gray-500">생성일</dt>
+          <dd class="text-sm"><%= @page_template.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- 이 템플릿을 사용하는 페이지 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4">사용 중인 페이지 (<%= @page_template.pages.count %>)</h3>
+      
+      <% if @page_template.pages.any? %>
+        <ul class="space-y-2">
+          <% @page_template.pages.limit(10).each do |page| %>
+            <li class="flex items-center justify-between">
+              <%= link_to page.title, edit_admin_page_path(page), class: "text-blue-600 hover:text-blue-800" %>
+              <% if page.published? %>
+                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">발행됨</span>
+              <% else %>
+                <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">초안</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if @page_template.pages.count > 10 %>
+          <p class="text-sm text-gray-500 mt-3">외 <%= @page_template.pages.count - 10 %>개...</p>
+        <% end %>
+      <% else %>
+        <p class="text-gray-500 text-sm">이 템플릿을 사용하는 페이지가 없습니다.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

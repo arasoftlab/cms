@@ -1,0 +1,26 @@
+<!-- 헤더 -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_intranet_pages_path, style: "color: #6366f1; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 4px;" do %>
+        <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        인트라넷 페이지 관리
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0;">인트라넷 페이지 편집</h1>
+    <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;"><%= @intranet_page.title %></p>
+  </div>
+  <div>
+    <%= link_to intranet_page_path(@intranet_page), target: "_blank", style: "display: inline-flex; align-items: center; padding: 10px 18px; background: #64748b; color: white; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      </svg>
+      미리보기
+    <% end %>
+  </div>
+</div>
+
+<%= render "form" %>

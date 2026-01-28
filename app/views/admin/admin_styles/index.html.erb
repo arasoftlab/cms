@@ -1,0 +1,109 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 24px; font-weight: 700; color: #1f2937; margin: 0;">스타일 관리</h1>
+    <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">관리자 페이지의 스타일을 관리합니다.</p>
+  </div>
+  <div style="display: flex; gap: 8px;">
+    <% if AdminStyle.none? %>
+      <%= link_to create_default_admin_admin_styles_path, 
+          data: { turbo_method: :post },
+          style: "display: inline-flex; align-items: center; padding: 10px 16px; font-size: 14px; font-weight: 500; background: #059669; color: white; border-radius: 8px; text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        기본 스타일 생성
+      <% end %>
+    <% end %>
+    <%= link_to new_admin_admin_style_path, 
+        style: "display: inline-flex; align-items: center; padding: 10px 16px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      새 스타일
+    <% end %>
+  </div>
+</div>
+
+<% if @styles.any? %>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+    <% @styles.each do |style| %>
+      <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; <%= style.is_default? ? 'border: 2px solid #3b82f6;' : '' %>">
+        <!-- 헤더 미리보기 -->
+        <div style="height: 60px; background: linear-gradient(135deg, <%= style.header_gradient_start %> 0%, <%= style.header_gradient_end %> 100%); position: relative;">
+          <% if style.is_default? %>
+            <span style="position: absolute; top: 8px; right: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; background: white; color: #3b82f6; border-radius: 20px;">기본</span>
+          <% end %>
+          <% unless style.active? %>
+            <span style="position: absolute; top: 8px; left: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,0.3); color: white; border-radius: 20px;">비활성</span>
+          <% end %>
+        </div>
+        
+        <div style="padding: 16px;">
+          <h3 style="font-size: 16px; font-weight: 600; color: #1f2937; margin: 0 0 4px 0;"><%= style.name %></h3>
+          <p style="font-size: 13px; color: #6b7280; margin: 0 0 16px 0;"><%= style.description.presence || '설명 없음' %></p>
+          
+          <!-- 색상 미리보기 -->
+          <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <div style="width: 32px; height: 32px; border-radius: 6px; background: <%= style.primary_color %>;" title="Primary"></div>
+            <div style="width: 32px; height: 32px; border-radius: 6px; background: <%= style.secondary_color %>;" title="Secondary"></div>
+            <div style="width: 32px; height: 32px; border-radius: 6px; background: <%= style.accent_color %>;" title="Accent"></div>
+            <div style="width: 32px; height: 32px; border-radius: 6px; background: <%= style.danger_color %>;" title="Danger"></div>
+            <div style="width: 32px; height: 32px; border-radius: 6px; background: <%= style.warning_color %>;" title="Warning"></div>
+          </div>
+          
+          <!-- 적용 페이지 수 -->
+          <div style="font-size: 12px; color: #6b7280; margin-bottom: 16px;">
+            <% enabled_count = style.admin_style_pages.enabled.count %>
+            적용 페이지: <strong><%= enabled_count %></strong> / <%= AdminStyle::PAGE_TYPES.count %>
+          </div>
+          
+          <!-- 버튼 -->
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <%= link_to edit_admin_admin_style_path(style),
+                style: "display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12px; font-weight: 500; background: #dbeafe; color: #1d4ed8; border-radius: 6px; text-decoration: none;" do %>
+              <svg style="width: 12px; height: 12px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              편집
+            <% end %>
+            
+            <% unless style.is_default? %>
+              <%= link_to set_default_admin_admin_style_path(style),
+                  data: { turbo_method: :post, turbo_confirm: "이 스타일을 기본으로 설정하시겠습니까?" },
+                  style: "display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12px; font-weight: 500; background: #d1fae5; color: #059669; border-radius: 6px; text-decoration: none;" do %>
+                <svg style="width: 12px; height: 12px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                기본 설정
+              <% end %>
+              
+              <%= link_to admin_admin_style_path(style),
+                  data: { turbo_method: :delete, turbo_confirm: "정말 삭제하시겠습니까?" },
+                  style: "display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12px; font-weight: 500; background: #fee2e2; color: #dc2626; border-radius: 6px; text-decoration: none;" do %>
+                <svg style="width: 12px; height: 12px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                삭제
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 60px 20px; text-align: center;">
+    <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <svg style="width: 40px; height: 40px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+      </svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 600; color: #1f2937; margin: 0 0 8px 0;">등록된 스타일이 없습니다</h3>
+    <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">기본 스타일을 생성하거나 새 스타일을 추가하세요.</p>
+    <%= link_to create_default_admin_admin_styles_path, 
+        data: { turbo_method: :post },
+        style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none;" do %>
+      기본 스타일 생성
+    <% end %>
+  </div>
+<% end %>

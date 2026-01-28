@@ -1,0 +1,232 @@
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">메뉴 관리</h1>
+    <p class="text-sm text-gray-500 mt-1">홈페이지, 인트라넷, 관리자 페이지의 메뉴를 관리합니다.</p>
+  </div>
+</div>
+
+<!-- 탭 네비게이션 -->
+<div class="mb-6">
+  <div style="display: inline-flex; background: white; border-radius: 12px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+    <button type="button" onclick="showTab('main-menu')" id="tab-main-menu"
+       class="tab-link"
+       style="display: flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; background-color: #3b82f6; color: white;">
+      <svg style="width: 18px; height: 18px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+      </svg>
+      홈페이지
+    </button>
+    <button type="button" onclick="showTab('intranet-menu')" id="tab-intranet-menu"
+       class="tab-link"
+       style="display: flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; background-color: transparent; color: #6b7280;">
+      <svg style="width: 18px; height: 18px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+      </svg>
+      인트라넷
+    </button>
+    <button type="button" onclick="showTab('admin-menu')" id="tab-admin-menu"
+       class="tab-link"
+       style="display: flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; background-color: transparent; color: #6b7280;">
+      <svg style="width: 18px; height: 18px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      관리자
+    </button>
+  </div>
+</div>
+
+<!-- 메인 홈페이지 메뉴 -->
+<div id="main-menu" class="tab-content">
+  <% @menus.each do |menu| %>
+    <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 16px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="font-size: 16px; font-weight: 600; color: white; margin: 0;"><%= menu.name %></h3>
+          <p style="font-size: 12px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">
+            식별자: <code style="background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px;"><%= menu.identifier %></code>
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <%= link_to new_admin_menu_menu_item_path(menu), 
+              style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: white; color: #667eea; border-radius: 6px; text-decoration: none; transition: all 0.2s;" do %>
+            <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            항목 추가
+          <% end %>
+          <%= link_to edit_admin_menu_path(menu), 
+              style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,0.2); color: white; border-radius: 6px; text-decoration: none; transition: all 0.2s;" do %>
+            <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            설정
+          <% end %>
+        </div>
+      </div>
+      
+      <% menu_items = menu.menu_items.includes(:page, :board, :children).where(parent_id: nil).order(:position) %>
+      <% if menu_items.any? %>
+        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+          <colgroup>
+            <col style="width: 80px;">
+            <col style="width: 30%;">
+            <col style="width: auto;">
+            <col style="width: 80px;">
+            <col style="width: 360px;">
+          </colgroup>
+          <thead>
+            <tr style="background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">순서</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">메뉴명</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">연결</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">타겟</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">작업</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% menu_items.each do |item| %>
+              <%= render_main_menu_item_row(menu, item, 0) %>
+              <% item.children.order(:position).each do |child| %>
+                <%= render_main_menu_item_row(menu, child, 1) %>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div style="padding: 48px 20px; text-align: center;">
+          <svg style="width: 48px; height: 48px; margin: 0 auto 16px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <p style="color: #6b7280; margin: 0;">아직 메뉴 항목이 없습니다.</p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <% if @menus.empty? %>
+    <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 48px 20px; text-align: center;">
+      <svg style="width: 64px; height: 64px; margin: 0 auto 16px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <h3 style="font-size: 18px; font-weight: 600; color: #1f2937; margin: 0 0 8px 0;">등록된 메뉴가 없습니다</h3>
+      <p style="color: #6b7280; margin: 0 0 16px 0;">새 메뉴를 추가하세요.</p>
+      <%= link_to "새 메뉴 추가", new_admin_menu_path, 
+          style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none;" %>
+    </div>
+  <% end %>
+</div>
+
+<!-- 인트라넷 메뉴 -->
+<div id="intranet-menu" class="tab-content hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 16px 20px; background: linear-gradient(135deg, #059669 0%, #047857 100%); border-radius: 12px;">
+    <div>
+      <h3 style="font-size: 16px; font-weight: 600; color: white; margin: 0;">인트라넷 사이드바 메뉴</h3>
+      <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">인트라넷 좌측 사이드바에 표시되는 메뉴를 관리합니다.</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <% if IntranetMenu.none? %>
+        <%= link_to create_defaults_admin_intranet_menus_path, 
+            data: { turbo_method: :post, turbo_confirm: "기본 메뉴를 생성하시겠습니까?" },
+            style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,0.2); color: white; border-radius: 6px; text-decoration: none;" do %>
+          <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          기본 메뉴 생성
+        <% end %>
+      <% end %>
+      <%= link_to new_admin_intranet_menu_path, 
+          style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: white; color: #059669; border-radius: 6px; text-decoration: none;" do %>
+        <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        새 메뉴 추가
+      <% end %>
+    </div>
+  </div>
+  
+  <%= render 'shared/menu_table', menus: IntranetMenu.nested_tree, menu_type: 'intranet', theme_color: '#059669' %>
+</div>
+
+<!-- 관리자 메뉴 -->
+<div id="admin-menu" class="tab-content hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 16px 20px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border-radius: 12px;">
+    <div>
+      <h3 style="font-size: 16px; font-weight: 600; color: white; margin: 0;">관리자 사이드바 메뉴</h3>
+      <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">관리자 페이지 좌측 사이드바에 표시되는 메뉴를 관리합니다.</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <% if AdminMenu.none? %>
+        <%= link_to create_defaults_admin_admin_menus_path, 
+            data: { turbo_method: :post, turbo_confirm: "기본 메뉴를 생성하시겠습니까?" },
+            style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,0.2); color: white; border-radius: 6px; text-decoration: none;" do %>
+          <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          기본 메뉴 생성
+        <% end %>
+      <% end %>
+      <%= link_to new_admin_admin_menu_path, 
+          style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; background: white; color: #7c3aed; border-radius: 6px; text-decoration: none;" do %>
+        <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        새 메뉴 추가
+      <% end %>
+    </div>
+  </div>
+  
+  <%= render 'shared/menu_table', menus: AdminMenu.nested_tree, menu_type: 'admin', theme_color: '#7c3aed' %>
+</div>
+
+<script>
+function showTab(tabId) {
+  // 모든 탭 컨텐츠 숨기기
+  var contents = document.querySelectorAll('.tab-content');
+  for (var i = 0; i < contents.length; i++) {
+    contents[i].classList.add('hidden');
+  }
+  
+  // 모든 탭 버튼 비활성화 스타일
+  var links = document.querySelectorAll('.tab-link');
+  for (var i = 0; i < links.length; i++) {
+    links[i].style.backgroundColor = 'transparent';
+    links[i].style.color = '#6b7280';
+  }
+  
+  // 선택된 탭 컨텐츠 표시
+  var selectedContent = document.getElementById(tabId);
+  if (selectedContent) {
+    selectedContent.classList.remove('hidden');
+  }
+  
+  // 선택된 탭 버튼 활성화 스타일
+  var selectedTab = document.getElementById('tab-' + tabId);
+  if (selectedTab) {
+    selectedTab.style.backgroundColor = '#3b82f6';
+    selectedTab.style.color = 'white';
+  }
+  
+  // URL 해시 업데이트
+  if (history.replaceState) {
+    history.replaceState(null, null, '#' + tabId);
+  }
+}
+
+// 페이지 로드시 해시에 따라 탭 선택
+document.addEventListener('DOMContentLoaded', function() {
+  var hash = window.location.hash.substring(1);
+  if (hash === 'intranet-menu' || hash === 'admin-menu') {
+    showTab(hash);
+  }
+});
+
+// Turbo 페이지 로드시에도 적용
+document.addEventListener('turbo:load', function() {
+  var hash = window.location.hash.substring(1);
+  if (hash === 'intranet-menu' || hash === 'admin-menu') {
+    showTab(hash);
+  }
+});
+</script>

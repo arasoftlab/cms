@@ -1,0 +1,198 @@
+<% content_for :title, @board.name %>
+
+<header class="bg-gray-100 py-12">
+  <div class="container mx-auto px-4">
+    <h1 class="text-4xl font-bold text-center"><%= @board.name %></h1>
+    <% if @board.description.present? %>
+      <p class="text-gray-600 text-center mt-2"><%= @board.description %></p>
+    <% end %>
+  </div>
+</header>
+
+<main class="container mx-auto px-4 py-12">
+  <div class="max-w-4xl mx-auto">
+    <!-- 검색 폼 -->
+    <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+      <%= form_with url: board_posts_path(@board), method: :get, local: true, class: "flex flex-wrap items-center justify-center gap-3" do %>
+        <select name="search_type" class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <option value="all" <%= 'selected' if @search_type == 'all' %>>전체</option>
+          <option value="title" <%= 'selected' if @search_type == 'title' %>>제목</option>
+          <option value="content" <%= 'selected' if @search_type == 'content' %>>내용</option>
+          <option value="author" <%= 'selected' if @search_type == 'author' %>>작성자</option>
+        </select>
+        <div class="relative flex-grow max-w-md">
+          <input type="text" name="q" value="<%= @search_keyword %>" placeholder="검색어를 입력하세요" 
+                 class="w-full pl-4 pr-12 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </button>
+        </div>
+        <% if @search_keyword.present? %>
+          <%= link_to board_posts_path(@board), class: "px-4 py-2 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded-lg" do %>
+            초기화
+          <% end %>
+        <% end %>
+      <% end %>
+      
+      <% if @search_keyword.present? %>
+        <div class="mt-3 text-center text-sm text-gray-600">
+          <span class="font-medium text-blue-600">"<%= @search_keyword %>"</span> 검색 결과: 
+          <span class="font-semibold"><%= @posts.total_count %></span>건
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 상단 버튼 영역 -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex items-center space-x-2">
+        <% if @board.allow_excel_download? %>
+          <%= link_to export_board_posts_path(@board, format: :xlsx), class: "inline-flex items-center px-3 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700" do %>
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            엑셀 다운로드
+          <% end %>
+        <% end %>
+        
+        <% if @board.allow_excel_upload? %>
+          <button type="button" onclick="document.getElementById('excel-upload-form').classList.toggle('hidden')" class="inline-flex items-center px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+            </svg>
+            엑셀 업로드
+          </button>
+        <% end %>
+      </div>
+      
+      <% if @board.allow_user_post? %>
+        <%= link_to new_board_post_path(@board), class: "inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" do %>
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          글쓰기
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- 엑셀 업로드 폼 (숨김) -->
+    <% if @board.allow_excel_upload? %>
+      <div id="excel-upload-form" class="hidden bg-gray-50 rounded-lg p-4 mb-6">
+        <%= form_with url: import_board_posts_path(@board), method: :post, multipart: true, class: "flex flex-wrap items-center gap-4" do |f| %>
+          <div class="flex items-center space-x-2">
+            <%= f.file_field :file, accept: ".xlsx,.xls", class: "text-sm border border-gray-300 rounded px-2 py-1 bg-white" %>
+            <%= f.submit "업로드", class: "px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 cursor-pointer" %>
+          </div>
+          <%= link_to template_board_posts_path(@board, format: :xlsx), class: "text-sm text-blue-600 hover:text-blue-800" do %>
+            템플릿 다운로드
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- 공지사항 -->
+    <% if @notices.any? %>
+      <div class="mb-6">
+        <% @notices.each do |notice| %>
+          <%= link_to board_post_path(@board, notice), class: "block p-4 bg-yellow-50 border-l-4 border-yellow-400 mb-2 hover:bg-yellow-100 transition-colors" do %>
+            <div class="flex items-center">
+              <span class="px-2 py-1 text-xs rounded bg-red-500 text-white font-bold mr-3">공지</span>
+              <span class="font-medium"><%= notice.title %></span>
+              <span class="text-gray-500 text-sm ml-auto"><%= notice.created_at.strftime("%Y-%m-%d") %></span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- 게시글 목록 -->
+    <div class="bg-white rounded-lg shadow">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr class="text-left text-gray-500 text-sm">
+            <th class="p-4 w-16 text-center">번호</th>
+            <th class="p-4">
+              <%= link_to board_posts_path(@board, sort: "title", direction: @sort_column == "title" && @sort_direction == "asc" ? "desc" : "asc"), class: "flex items-center hover:text-blue-600" do %>
+                제목
+                <% if @sort_column == "title" %>
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= @sort_direction == 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7' %>"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </th>
+            <th class="p-4 w-24 text-center">
+              <%= link_to board_posts_path(@board, sort: "author_name", direction: @sort_column == "author_name" && @sort_direction == "asc" ? "desc" : "asc"), class: "flex items-center justify-center hover:text-blue-600" do %>
+                작성자
+                <% if @sort_column == "author_name" %>
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= @sort_direction == 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7' %>"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </th>
+            <th class="p-4 w-20 text-center">
+              <%= link_to board_posts_path(@board, sort: "view_count", direction: @sort_column == "view_count" && @sort_direction == "asc" ? "desc" : "asc"), class: "flex items-center justify-center hover:text-blue-600" do %>
+                조회
+                <% if @sort_column == "view_count" %>
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= @sort_direction == 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7' %>"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </th>
+            <th class="p-4 w-28 text-center">
+              <%= link_to board_posts_path(@board, sort: "created_at", direction: @sort_column == "created_at" && @sort_direction == "asc" ? "desc" : "asc"), class: "flex items-center justify-center hover:text-blue-600" do %>
+                작성일
+                <% if @sort_column == "created_at" %>
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= @sort_direction == 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7' %>"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @posts.each_with_index do |post, index| %>
+            <tr class="border-t hover:bg-gray-50">
+              <td class="p-4 text-center text-gray-500"><%= @posts.total_count - @posts.offset_value - index %></td>
+              <td class="p-4">
+                <%= link_to board_post_path(@board, post), class: "hover:text-blue-600" do %>
+                  <div class="flex items-center">
+                    <% if post.secret? %>
+                      <svg class="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                      </svg>
+                    <% end %>
+                    <span class="font-medium"><%= post.title %></span>
+                    <% if post.attachments.attached? %>
+                      <svg class="w-4 h-4 text-gray-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                      </svg>
+                    <% end %>
+                  </div>
+                <% end %>
+              </td>
+              <td class="p-4 text-center text-gray-500 text-sm"><%= post.author_name %></td>
+              <td class="p-4 text-center text-gray-500 text-sm"><%= post.view_count %></td>
+              <td class="p-4 text-center text-gray-500 text-sm"><%= post.created_at.strftime("%Y-%m-%d") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      
+      <% if @posts.empty? %>
+        <div class="p-12 text-center text-gray-500">
+          아직 게시글이 없습니다.
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 페이지네이션 -->
+    <div class="mt-6 flex justify-center">
+      <%= paginate @posts %>
+    </div>
+  </div>
+</main>

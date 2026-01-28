@@ -1,0 +1,130 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 0;">사용자 관리</h1>
+    <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">시스템 사용자를 관리합니다.</p>
+  </div>
+  <%= link_to new_admin_user_path, 
+      style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, #2563eb 100%); color: white; border-radius: var(--border-radius, 8px); text-decoration: none; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);" do %>
+    <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+    새 사용자
+  <% end %>
+</div>
+
+<div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); overflow: hidden;">
+  <div style="padding: 12px 20px; background: #f9fafb; border-bottom: 1px solid var(--border-color, #e5e7eb);">
+    <span style="font-size: 13px; color: var(--text-muted-color, #6b7280);">
+      총 <strong style="color: var(--primary-color, #3b82f6); font-weight: 600;"><%= @users.total_count %></strong>명
+    </span>
+  </div>
+  
+  <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+    <colgroup>
+      <col style="width: 15%;">
+      <col style="width: 22%;">
+      <col style="width: 18%;">
+      <col style="width: 15%;">
+      <col style="width: 10%;">
+      <col style="width: 200px;">
+    </colgroup>
+    <thead>
+      <tr style="background: #f9fafb;">
+        <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">이름</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">이메일</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">부서/직책</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">역할</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">상태</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">작업</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each_with_index do |user, index| %>
+        <tr style="border-bottom: 1px solid #f3f4f6; transition: background-color 0.15s;<%= index.even? ? '' : ' background: #fafafa;' %>"
+            onmouseover="this.style.backgroundColor='#f0f9ff'"
+            onmouseout="this.style.backgroundColor='<%= index.even? ? 'white' : '#fafafa' %>'">
+          <td style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center;">
+              <span style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #8b5cf615 0%, #8b5cf625 100%); border-radius: 50%; margin-right: 12px; font-weight: 600; font-size: 14px; color: #7c3aed;">
+                <%= user.name.first.upcase %>
+              </span>
+              <span style="font-weight: 500; color: var(--text-color, #1f2937);"><%= user.name %></span>
+            </div>
+          </td>
+          <td style="padding: 12px 16px; font-size: 13px; color: var(--text-muted-color, #6b7280);"><%= user.email %></td>
+          <td style="padding: 12px 16px; font-size: 13px; color: var(--text-muted-color, #6b7280);">
+            <% if user.department.present? || user.position.present? %>
+              <%= [user.department, user.position].compact.join(" / ") %>
+            <% else %>
+              -
+            <% end %>
+          </td>
+          <td style="padding: 12px 16px; text-align: center;">
+            <% user.roles.each do |role| %>
+              <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #dbeafe; color: #1d4ed8; margin: 2px;"><%= role.name %></span>
+            <% end %>
+            <% if user.roles.empty? %>
+              <span style="font-size: 12px; color: #d1d5db;">-</span>
+            <% end %>
+          </td>
+          <td style="padding: 12px 16px; text-align: center;">
+            <% if user.active? %>
+              <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #d1fae5; color: #059669;">활성</span>
+            <% else %>
+              <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #f3f4f6; color: #6b7280;">비활성</span>
+            <% end %>
+          </td>
+          <td style="padding: 8px 12px; text-align: center; white-space: nowrap;">
+            <div style="display: inline-flex; gap: 4px; align-items: center;">
+              <%= link_to permissions_admin_user_path(user),
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #f3e8ff; color: #7c3aed; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                권한
+              <% end %>
+              <%= link_to edit_admin_user_path(user),
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #dbeafe; color: #1d4ed8; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                편집
+              <% end %>
+              <%= link_to admin_user_path(user),
+                  data: { turbo_method: :delete, turbo_confirm: "정말 삭제하시겠습니까?" },
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #fee2e2; color: #dc2626; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                삭제
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @users.empty? %>
+    <div style="padding: 60px 20px; text-align: center;">
+      <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 40px; height: 40px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600; color: var(--text-color, #1f2937); margin: 0 0 8px 0;">등록된 사용자가 없습니다</h3>
+      <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 0 0 20px 0;">새 사용자를 등록하세요.</p>
+      <%= link_to new_admin_user_path, 
+          style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: var(--primary-color, #3b82f6); color: white; border-radius: 8px; text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        새 사용자 등록
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<div style="margin-top: 16px;">
+  <%= paginate @users %>
+</div>

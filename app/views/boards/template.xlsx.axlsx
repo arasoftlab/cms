@@ -1,0 +1,38 @@
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: "게시글 업로드") do |sheet|
+  # 헤더 스타일
+  header_style = sheet.styles.add_style(
+    bg_color: "4472C4",
+    fg_color: "FFFFFF",
+    b: true,
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "000000" }
+  )
+  
+  # 설명 스타일
+  desc_style = sheet.styles.add_style(
+    fg_color: "666666",
+    i: true,
+    alignment: { vertical: :center, wrap_text: true },
+    border: { style: :thin, color: "CCCCCC" }
+  )
+
+  # 헤더
+  sheet.add_row ["제목", "내용", "작성자", "이메일", "카테고리"], style: header_style
+  
+  # 설명 행
+  sheet.add_row [
+    "필수: 게시글 제목",
+    "필수: 게시글 내용",
+    "선택: 작성자명 (기본: 익명)",
+    "선택: 작성자 이메일",
+    "선택: 카테고리"
+  ], style: desc_style
+  
+  # 샘플 데이터
+  sheet.add_row ["샘플 게시글 제목", "게시글 내용입니다.", "홍길동", "hong@example.com", "일반"]
+
+  # 열 너비 설정
+  sheet.column_widths 30, 50, 15, 25, 15
+end

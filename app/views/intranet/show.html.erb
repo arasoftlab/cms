@@ -1,0 +1,139 @@
+<% content_for :title, @intranet_page.meta_title.presence || @intranet_page.title %>
+<% content_for :page_title, @intranet_page.title %>
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span><%= @intranet_page.title %></span>
+<% end %>
+
+<div class="intranet-card" id="printable-content">
+  <!-- 페이지 헤더 -->
+  <div style="padding: 28px 32px; border-bottom: 1px solid #f1f5f9; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
+      <div style="flex: 1;">
+        <h1 style="font-size: 26px; font-weight: 700; color: #1e293b; margin: 0;"><%= @intranet_page.title %></h1>
+        <% if @intranet_page.meta_description.present? %>
+          <p style="font-size: 15px; color: #64748b; margin: 10px 0 0 0; line-height: 1.6;"><%= @intranet_page.meta_description %></p>
+        <% end %>
+        <div style="display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 13px; color: #94a3b8;">
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            최종 수정: <%= @intranet_page.updated_at.strftime("%Y년 %m월 %d일 %H:%M") %>
+          </span>
+        </div>
+      </div>
+      
+      <!-- 프린트 버튼 -->
+      <div class="no-print" style="display: flex; gap: 10px;">
+        <button onclick="window.print()" style="display: inline-flex; align-items: center; padding: 10px 18px; background: #64748b; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
+          <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          인쇄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 페이지 컨텐츠 -->
+  <div style="padding: 32px;">
+    <div class="prose max-w-none" style="line-height: 1.8; color: #334155;">
+      <%= raw @intranet_page.content %>
+    </div>
+  </div>
+
+  <!-- 첨부파일 -->
+  <% if @intranet_page.attachments.attached? %>
+    <div class="no-print" style="padding: 24px 32px; border-top: 1px solid #f1f5f9; background: #f8fafc;">
+      <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0 0 16px 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+        </svg>
+        첨부파일 (<%= @intranet_page.attachments.count %>)
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;">
+        <% @intranet_page.attachments.each do |attachment| %>
+          <%= link_to rails_blob_path(attachment, disposition: "attachment"), style: "display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: white; border-radius: 10px; text-decoration: none; border: 1px solid #e2e8f0; transition: all 0.2s;", onmouseover: "this.style.borderColor='#6366f1'; this.style.boxShadow='0 4px 12px rgba(99, 102, 241, 0.15)'", onmouseout: "this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'" do %>
+            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <% ext = attachment.filename.extension.to_s.downcase %>
+              <% if %w[pdf].include?(ext) %>
+                <svg style="width: 22px; height: 22px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              <% elsif %w[doc docx].include?(ext) %>
+                <svg style="width: 22px; height: 22px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              <% elsif %w[xls xlsx].include?(ext) %>
+                <svg style="width: 22px; height: 22px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              <% elsif %w[jpg jpeg png gif webp].include?(ext) %>
+                <svg style="width: 22px; height: 22px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              <% else %>
+                <svg style="width: 22px; height: 22px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+              <% end %>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= attachment.filename %></p>
+              <p style="font-size: 12px; color: #94a3b8; margin: 4px 0 0 0;"><%= number_to_human_size(attachment.byte_size) %></p>
+            </div>
+            <svg style="width: 20px; height: 20px; color: #6366f1; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<% if admin_signed_in? %>
+  <div class="no-print" style="margin-top: 20px; text-align: right;">
+    <%= link_to edit_admin_intranet_page_path(@intranet_page), style: "display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #3b82f6; text-decoration: none;" do %>
+      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+      </svg>
+      이 페이지 편집
+    <% end %>
+  </div>
+<% end %>
+
+<style>
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    
+    body {
+      background: white !important;
+    }
+    
+    #printable-content {
+      box-shadow: none !important;
+      border: none !important;
+    }
+    
+    /* 인트라넷 레이아웃의 사이드바 숨기기 */
+    aside, nav, header, footer {
+      display: none !important;
+    }
+    
+    main {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    
+    .intranet-card {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+  }
+</style>

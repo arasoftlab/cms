@@ -1,0 +1,98 @@
+<%= form_with model: [:admin, @board, @post], class: "space-y-6" do |f| %>
+  <% if @post.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded">
+      <h3 class="font-bold mb-2">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside">
+        <% @post.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="mb-4">
+          <%= f.label :title, "제목", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :title, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div>
+          <%= f.label :content, "내용", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :content, rows: 15, class: "wysiwyg-editor w-full border border-gray-300 rounded px-3 py-2" %>
+        </div>
+      </div>
+
+      <!-- 첨부파일 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">첨부파일</h3>
+        
+        <% if @post.attachments.attached? %>
+          <div class="mb-4 space-y-2">
+            <% @post.attachments.each do |attachment| %>
+              <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                <span class="text-sm"><%= attachment.filename %></span>
+                <span class="text-xs text-gray-500"><%= number_to_human_size(attachment.byte_size) %></span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= f.label :attachments, "파일 추가", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.file_field :attachments, multiple: true, class: "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" %>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">작성자 정보</h3>
+        
+        <div class="mb-4">
+          <%= f.label :author_name, "작성자명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :author_name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", value: @post.author_name.presence || "관리자" %>
+        </div>
+
+        <div>
+          <%= f.label :author_email, "이메일", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.email_field :author_email, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-4">발행 설정</h3>
+        
+        <div class="mb-4">
+          <%= f.label :status, "상태", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :status, [["초안", "draft"], ["발행됨", "published"], ["숨김", "hidden"]], {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <% if @board.use_category? %>
+          <div class="mb-4">
+            <%= f.label :category, "카테고리", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :category, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          </div>
+        <% end %>
+
+        <div class="space-y-3">
+          <%= f.label :is_notice, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :is_notice, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">공지사항으로 설정</span>
+          <% end %>
+
+          <%= f.label :is_secret, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :is_secret, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">비밀글로 설정</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_board_posts_path(@board), class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @post.new_record? ? "게시글 작성" : "게시글 수정", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>

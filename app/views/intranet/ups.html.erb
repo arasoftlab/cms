@@ -1,0 +1,201 @@
+<% content_for :page_title, "UPS 상태" %>
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span>UPS 상태</span>
+<% end %>
+
+<% if @ups_devices.any? %>
+  <% @ups_devices.each do |device| %>
+    <% data = @dashboard_data[device.id] %>
+    <% overall = data[:overall_status] %>
+    <% battery = data[:battery] %>
+    <% input = data[:input] %>
+    <% output = data[:output] %>
+    <% alarms = data[:alarms] %>
+
+    <div class="intranet-card" style="margin-bottom: 24px;">
+      <!-- 장치 헤더 -->
+      <div style="padding: 24px 28px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+              <svg style="width: 28px; height: 28px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700; color: white; margin: 0;"><%= device.name %></h2>
+              <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;"><%= device.manufacturer %> <%= device.model %> · <%= device.location %></p>
+            </div>
+          </div>
+          <% if battery[:success] %>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: <%= overall[:color] == 'green' ? 'rgba(255,255,255,0.2)' : overall[:color] == 'yellow' ? '#fef3c7' : overall[:color] == 'orange' ? '#fed7aa' : overall[:color] == 'red' ? '#fef2f2' : 'rgba(255,255,255,0.2)' %>; color: <%= overall[:color] == 'green' ? 'white' : overall[:color] == 'yellow' ? '#92400e' : overall[:color] == 'orange' ? '#9a3412' : overall[:color] == 'red' ? '#991b1b' : 'white' %>; border-radius: 20px; font-size: 14px; font-weight: 600;">
+              <span style="width: 8px; height: 8px; background: <%= overall[:color] == 'green' ? '#4ade80' : overall[:color] == 'yellow' ? '#fbbf24' : overall[:color] == 'orange' ? '#fb923c' : overall[:color] == 'red' ? '#f87171' : '#94a3b8' %>; border-radius: 50%;"></span>
+              <%= overall[:text] %>
+            </span>
+          <% else %>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border-radius: 20px; font-size: 14px; font-weight: 500;">
+              <span style="width: 8px; height: 8px; background: #f87171; border-radius: 50%;"></span>
+              연결 실패
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <% if battery[:success] %>
+        <!-- 핵심 지표 -->
+        <div style="padding: 24px 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border-bottom: 1px solid #f1f5f9;">
+          <!-- 배터리 충전량 -->
+          <div style="text-align: center;">
+            <div style="width: 100px; height: 100px; margin: 0 auto 12px; position: relative;">
+              <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="url(#gradient-<%= device.id %>)" stroke-width="3" stroke-dasharray="<%= battery[:data][:estimated_charge_remaining] || 0 %>, 100" />
+              </svg>
+              <svg style="position: absolute; width: 0; height: 0;">
+                <defs>
+                  <linearGradient id="gradient-<%= device.id %>" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#10b981" />
+                    <stop offset="100%" style="stop-color:#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                <span style="font-size: 24px; font-weight: 700; color: #1e293b;"><%= battery[:data][:estimated_charge_remaining] || '-' %></span>
+                <span style="font-size: 14px; color: #64748b;">%</span>
+              </div>
+            </div>
+            <p style="font-size: 14px; color: #64748b; margin: 0;">배터리 충전량</p>
+          </div>
+
+          <!-- 잔여 시간 -->
+          <div style="text-align: center; padding-top: 20px;">
+            <p style="font-size: 42px; font-weight: 700; color: #1e293b; margin: 0;"><%= battery[:data][:estimated_minutes_remaining] || '-' %></p>
+            <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;">잔여 시간 (분)</p>
+          </div>
+
+          <!-- 부하율 -->
+          <% if output[:success] %>
+            <div style="text-align: center; padding-top: 20px;">
+              <p style="font-size: 42px; font-weight: 700; color: #1e293b; margin: 0;"><%= output[:data][:percent_load] || '-' %><span style="font-size: 20px;">%</span></p>
+              <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;">부하율</p>
+              <div style="margin-top: 8px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; max-width: 120px; margin-left: auto; margin-right: auto;">
+                <% load_pct = output[:data][:percent_load] || 0 %>
+                <div style="height: 100%; background: <%= load_pct > 80 ? '#ef4444' : load_pct > 60 ? '#f59e0b' : '#10b981' %>; width: <%= load_pct %>%;"></div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- 출력 소스 -->
+          <% if output[:success] %>
+            <div style="text-align: center; padding-top: 20px;">
+              <div style="width: 60px; height: 60px; margin: 0 auto 8px; background: <%= output[:data][:source_color] == 'green' ? '#dcfce7' : output[:data][:source_color] == 'orange' ? '#fed7aa' : '#f1f5f9' %>; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <% if output[:data][:source] == 3 %>
+                  <svg style="width: 30px; height: 30px; color: #16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                <% elsif output[:data][:source] == 5 %>
+                  <svg style="width: 30px; height: 30px; color: #ea580c;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                <% else %>
+                  <svg style="width: 30px; height: 30px; color: #64748b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                <% end %>
+              </div>
+              <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0;"><%= output[:data][:source_text] %></p>
+              <p style="font-size: 14px; color: #64748b; margin: 4px 0 0 0;">출력 소스</p>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- 상세 정보 -->
+        <div style="padding: 20px 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <!-- 입력 전원 -->
+          <% if input[:success] %>
+            <div style="background: #f8fafc; border-radius: 10px; padding: 16px;">
+              <h4 style="font-size: 14px; font-weight: 600; color: #475569; margin: 0 0 12px 0;">입력 전원</h4>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <p style="font-size: 12px; color: #94a3b8; margin: 0;">전압</p>
+                  <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= input[:data][:voltage] || '-' %>V</p>
+                </div>
+                <div>
+                  <p style="font-size: 12px; color: #94a3b8; margin: 0;">주파수</p>
+                  <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= input[:data][:frequency] || '-' %>Hz</p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- 출력 전원 -->
+          <% if output[:success] %>
+            <div style="background: #f8fafc; border-radius: 10px; padding: 16px;">
+              <h4 style="font-size: 14px; font-weight: 600; color: #475569; margin: 0 0 12px 0;">출력 전원</h4>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <p style="font-size: 12px; color: #94a3b8; margin: 0;">전압</p>
+                  <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= output[:data][:voltage] || '-' %>V</p>
+                </div>
+                <div>
+                  <p style="font-size: 12px; color: #94a3b8; margin: 0;">전력</p>
+                  <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= output[:data][:power] || '-' %>W</p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- 배터리 -->
+          <div style="background: #f8fafc; border-radius: 10px; padding: 16px;">
+            <h4 style="font-size: 14px; font-weight: 600; color: #475569; margin: 0 0 12px 0;">배터리</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div>
+                <p style="font-size: 12px; color: #94a3b8; margin: 0;">전압</p>
+                <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= battery[:data][:voltage] || '-' %>V</p>
+              </div>
+              <div>
+                <p style="font-size: 12px; color: #94a3b8; margin: 0;">온도</p>
+                <p style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 2px 0 0 0;"><%= battery[:data][:temperature] || '-' %>°C</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <% if alarms[:success] && alarms[:data][:alarms_present] > 0 %>
+          <div style="padding: 16px 28px; background: #fef2f2; border-top: 1px solid #fecaca;">
+            <span style="display: flex; align-items: center; gap: 8px; color: #991b1b; font-weight: 600;">
+              <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <%= alarms[:data][:alarms_present] %>개 알람이 활성화되어 있습니다
+            </span>
+          </div>
+        <% end %>
+
+      <% else %>
+        <!-- 연결 실패 -->
+        <div style="padding: 60px 20px; text-align: center;">
+          <div style="width: 64px; height: 64px; margin: 0 auto 16px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <svg style="width: 32px; height: 32px; color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">연결 실패</h3>
+          <p style="font-size: 14px; color: #94a3b8; margin: 0;"><%= battery[:error] %></p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="intranet-card" style="padding: 80px 20px; text-align: center;">
+    <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <svg style="width: 40px; height: 40px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">등록된 UPS 장치가 없습니다</h3>
+    <p style="font-size: 14px; color: #94a3b8; margin: 0;">관리자에게 문의하여 UPS 장치를 등록해주세요.</p>
+  </div>
+<% end %>

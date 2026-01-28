@@ -1,0 +1,143 @@
+<!-- 헤더 -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_snmp_devices_path, style: "color: #3b82f6; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 4px;" do %>
+        <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        SNMP 장비 관리
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0;">네트워크 스캔</h1>
+    <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;">IP 대역을 스캔하여 SNMP 장비를 자동으로 검색합니다.</p>
+  </div>
+</div>
+
+<!-- 스캔 폼 -->
+<div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+  <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+    <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+      <svg style="width: 20px; height: 20px; color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      스캔 설정
+    </h2>
+  </div>
+  <div style="padding: 24px;">
+    <%= form_with url: scan_admin_snmp_devices_path, method: :get, local: true do |f| %>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: end;">
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;">네트워크 대역 (CIDR)</label>
+          <input type="text" name="network" value="<%= @network %>" placeholder="예: 192.168.1.0/24" required
+                 style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">예: 192.168.1.0/24, 10.0.0.0/24</p>
+        </div>
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;">커뮤니티 문자열</label>
+          <input type="text" name="community" value="<%= @community || 'public' %>" placeholder="public"
+                 style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;">SNMP 버전</label>
+          <select name="snmp_version" style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;">
+            <option value="2c" <%= params[:snmp_version] == '2c' ? 'selected' : '' %>>SNMPv2c</option>
+            <option value="1" <%= params[:snmp_version] == '1' ? 'selected' : '' %>>SNMPv1</option>
+          </select>
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">SNMPv3는 직접 등록 필요</p>
+        </div>
+        <div>
+          <button type="submit" style="width: 100%; padding: 10px 24px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            스캔 시작
+          </button>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- 스캔 결과 -->
+<% if @network.present? %>
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0;">
+        스캔 결과: <%= @network %>
+      </h2>
+      <span style="display: inline-block; padding: 6px 12px; font-size: 13px; font-weight: 500; background: #dbeafe; color: #1d4ed8; border-radius: 20px;">
+        <%= @found_devices.count %>개 장비 발견
+      </span>
+    </div>
+
+    <% if @found_devices.any? %>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #f8fafc;">
+            <th style="padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">IP 주소</th>
+            <th style="padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">시스템 이름</th>
+            <th style="padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">설명</th>
+            <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">상태</th>
+            <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">작업</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @found_devices.each do |device| %>
+            <tr style="border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='white'">
+              <td style="padding: 14px 16px; font-family: monospace; font-size: 14px; color: #1e293b;"><%= device[:host] %></td>
+              <td style="padding: 14px 16px; font-size: 14px; color: #1e293b;"><%= device[:sys_name].presence || '-' %></td>
+              <td style="padding: 14px 16px; font-size: 13px; color: #64748b; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= device[:sys_descr].presence&.truncate(80) || '-' %></td>
+              <td style="padding: 14px 16px; text-align: center;">
+                <% if device[:exists] %>
+                  <span style="display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 500; border-radius: 20px; background: #f1f5f9; color: #64748b;">등록됨</span>
+                <% else %>
+                  <span style="display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 500; border-radius: 20px; background: #dcfce7; color: #16a34a;">신규</span>
+                <% end %>
+              </td>
+              <td style="padding: 14px 16px; text-align: center;">
+                <% if device[:exists] %>
+                  <span style="color: #94a3b8; font-size: 13px;">이미 등록됨</span>
+                <% else %>
+                  <%= link_to add_from_scan_admin_snmp_devices_path(host: device[:host], sys_name: device[:sys_name], community: @community, snmp_version: params[:snmp_version] || '2c'), data: { turbo_method: :post }, style: "display: inline-flex; align-items: center; padding: 8px 16px; font-size: 13px; font-weight: 500; color: white; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 6px; text-decoration: none;" do %>
+                    <svg style="width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    추가
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div style="padding: 60px 20px; text-align: center;">
+        <div style="width: 64px; height: 64px; margin: 0 auto 16px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+          <svg style="width: 32px; height: 32px; color: #94a3b8;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 style="font-size: 16px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">장비를 찾을 수 없습니다</h3>
+        <p style="font-size: 14px; color: #94a3b8; margin: 0;">다른 네트워크 대역이나 커뮤니티 문자열을 시도해 보세요.</p>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <!-- 안내 -->
+  <div style="background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%); border-radius: 12px; padding: 24px; border: 1px solid #bfdbfe;">
+    <h3 style="font-size: 16px; font-weight: 600; color: #1e40af; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
+      <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      사용 방법
+    </h3>
+    <ul style="margin: 0; padding-left: 20px; color: #1e40af; font-size: 14px; line-height: 1.8;">
+      <li>네트워크 대역을 CIDR 형식으로 입력합니다 (예: 192.168.1.0/24)</li>
+      <li>SNMP 커뮤니티 문자열을 입력합니다 (기본값: public)</li>
+      <li>스캔을 시작하면 해당 대역의 모든 IP를 검색합니다</li>
+      <li>/24 대역 (254개 IP)은 약 1-2분 소요됩니다</li>
+      <li>발견된 장비 중 필요한 것을 선택하여 추가할 수 있습니다</li>
+    </ul>
+  </div>
+<% end %>

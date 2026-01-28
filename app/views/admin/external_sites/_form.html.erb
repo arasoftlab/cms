@@ -1,0 +1,666 @@
+<%= form_with model: [:admin, @external_site], class: "space-y-6", id: "external-site-form" do |f| %>
+  <% if @external_site.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded">
+      <h3 class="font-bold mb-2">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside">
+        <% @external_site.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">기본 정보</h2>
+        
+        <div class="mb-4">
+          <%= f.label :name, "사이트 이름", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "예: 본사 CMS" %>
+        </div>
+        
+        <div class="mb-4">
+          <%= f.label :url, "사이트 URL", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :url, id: "site-url", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "https://example.com" %>
+          <p class="text-xs text-gray-500 mt-1">외부 사이트의 기본 URL</p>
+        </div>
+        
+        <div class="mb-4">
+          <%= f.label :login_type, "로그인 방식", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :login_type, [
+            ["JSON API (REST)", "json_api"],
+            ["HTML 폼 (그누보드 등)", "html_form"]
+          ], {}, { id: "login-type", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", onchange: "toggleLoginFields()" } %>
+        </div>
+        
+        <div class="mb-4">
+          <%= f.label :login_api_path, "로그인 경로", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :login_api_path, id: "login-api-path", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "/api/login 또는 /bbs/login_check.php" %>
+          <p class="text-xs text-gray-500 mt-1">로그인 처리 경로 (그누보드: /bbs/login_check.php)</p>
+        </div>
+        
+        <!-- HTML 폼 로그인 설정 -->
+        <div id="html-form-settings" class="hidden border-t pt-4 mt-4">
+          <h3 class="text-sm font-medium text-gray-700 mb-3">HTML 폼 로그인 설정</h3>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <%= f.label :login_id_field, "아이디 필드명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+              <%= f.text_field :login_id_field, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "mb_id" %>
+            </div>
+            <div>
+              <%= f.label :login_password_field, "비밀번호 필드명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+              <%= f.text_field :login_password_field, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "mb_password" %>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <%= f.label :login_success_indicator, "로그인 성공 판단 문자열", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :login_success_indicator, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "location.replace 또는 로그아웃" %>
+            <p class="text-xs text-gray-500 mt-1">응답에 이 문자열이 포함되면 로그인 성공으로 판단</p>
+          </div>
+        </div>
+        
+        <div>
+          <%= f.label :description, "설명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :description, rows: 3, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+      </div>
+      
+      <!-- 데이터 가져오기 설정 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">데이터 가져오기 설정</h2>
+        
+        <div class="mb-4">
+          <%= f.label :data_fetch_type, "데이터 가져오기 방식", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :data_fetch_type, [
+            ["JSON API (REST)", "api"],
+            ["HTML 스크래핑 (그누보드 등)", "scraping"]
+          ], {}, { id: "data-fetch-type", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", onchange: "toggleDataFetchFields()" } %>
+        </div>
+        
+        <!-- API 방식 설정 -->
+        <div id="api-fetch-settings">
+          <h3 class="text-sm font-medium text-gray-700 mb-3 border-t pt-4">API 설정</h3>
+          
+          <!-- 게시판 목록 API -->
+          <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <%= f.label :boards_api_path, "게시판 목록 API", class: "block text-sm font-medium text-gray-700" %>
+              <button type="button" onclick="testBoardsApi()" class="text-xs px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">테스트</button>
+            </div>
+            <%= f.text_field :boards_api_path, id: "boards-api-path", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "/api/boards" %>
+            <div id="boards-api-result" class="hidden mt-2 p-2 rounded text-xs"></div>
+          </div>
+          
+          <!-- 게시글 목록 API -->
+          <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <%= f.label :posts_api_path, "게시글 목록 API", class: "block text-sm font-medium text-gray-700" %>
+              <div class="flex items-center space-x-2">
+                <input type="text" id="test-board-id" placeholder="게시판 ID" class="w-24 text-xs border border-gray-300 rounded px-2 py-1">
+                <button type="button" onclick="testPostsApi()" class="text-xs px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">테스트</button>
+              </div>
+            </div>
+            <%= f.text_field :posts_api_path, id: "posts-api-path", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "/api/boards/{board_id}/posts" %>
+            <p class="text-xs text-gray-500 mt-1">{board_id}는 게시판 식별자로 대체됩니다</p>
+            <div id="posts-api-result" class="hidden mt-2 p-2 rounded text-xs"></div>
+          </div>
+          
+          <!-- 게시글 상세 API -->
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <%= f.label :post_api_path, "게시글 상세 API", class: "block text-sm font-medium text-gray-700" %>
+              <div class="flex items-center space-x-2">
+                <input type="text" id="test-post-id" placeholder="게시글 ID" class="w-24 text-xs border border-gray-300 rounded px-2 py-1">
+                <button type="button" onclick="testPostApi()" class="text-xs px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">테스트</button>
+              </div>
+            </div>
+            <%= f.text_field :post_api_path, id: "post-api-path", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "/api/posts/{post_id}" %>
+            <p class="text-xs text-gray-500 mt-1">{post_id}는 게시글 ID로 대체됩니다</p>
+            <div id="post-api-result" class="hidden mt-2 p-2 rounded text-xs"></div>
+          </div>
+        </div>
+        
+        <!-- 스크래핑 방식 설정 (그누보드) -->
+        <div id="scraping-fetch-settings" class="hidden">
+          <h3 class="text-sm font-medium text-gray-700 mb-3 border-t pt-4">그누보드 스크래핑 설정</h3>
+          
+          <!-- 게시판 테이블 목록 -->
+          <div class="mb-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+            <div class="flex items-center justify-between mb-2">
+              <%= f.label :gnuboard_tables, "게시판 테이블 목록", class: "block text-sm font-medium text-gray-700" %>
+              <button type="button" onclick="testScraping()" class="text-xs px-3 py-1 bg-yellow-600 text-white rounded hover:bg-yellow-700">스크래핑 테스트</button>
+            </div>
+            <%= f.text_area :gnuboard_tables, rows: 4, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "notice:공지사항\nfree:자유게시판\ngallery:갤러리" %>
+            <p class="text-xs text-gray-500 mt-1">형식: 테이블명:게시판이름 (한 줄에 하나씩)</p>
+            <div id="scraping-result" class="hidden mt-2 p-2 rounded text-xs"></div>
+          </div>
+          
+          <!-- 게시판 경로 패턴 -->
+          <div class="mb-4">
+            <%= f.label :board_list_path, "게시판 경로 패턴", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :board_list_path, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm", placeholder: "/bbs/board.php?bo_table={board_id}" %>
+            <p class="text-xs text-gray-500 mt-1">{board_id}는 게시판 테이블명으로 대체됩니다</p>
+          </div>
+          
+          <!-- CSS 선택자 설정 -->
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <h4 class="text-sm font-medium text-gray-700 mb-3">게시글 목록 CSS 선택자</h4>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <%= f.label :post_list_selector, "게시글 행", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_list_selector, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: ".bo_tit a" %>
+              </div>
+              <div>
+                <%= f.label :post_title_selector, "제목", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_title_selector, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: ".bo_tit a" %>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <%= f.label :post_date_selector, "날짜", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_date_selector, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: ".td_datetime" %>
+              </div>
+              <div>
+                <%= f.label :post_author_selector, "작성자", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_author_selector, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: ".sv_member" %>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <%= f.label :post_id_pattern, "게시글 ID 패턴 (정규식)", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_id_pattern, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: "wr_id=(\\d+)" %>
+              </div>
+              <div>
+                <%= f.label :post_content_selector, "본문 내용", class: "block text-xs font-medium text-gray-600 mb-1" %>
+                <%= f.text_field :post_content_selector, class: "w-full border border-gray-300 rounded px-2 py-1 text-sm font-mono", placeholder: "#bo_v_con" %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">로그인 정보</h2>
+        <p class="text-sm text-gray-500 mb-4">외부 사이트에 등록된 사용자 계정 정보를 입력하세요.</p>
+        
+        <div class="mb-4">
+          <%= f.label :login_id, "아이디", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :login_id, id: "login-id", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", autocomplete: "off" %>
+        </div>
+        
+        <div class="mb-4">
+          <%= f.label :login_password, "비밀번호", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.password_field :login_password, id: "login-password", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", autocomplete: "new-password", placeholder: @external_site.persisted? ? "변경하려면 새 비밀번호 입력" : "" %>
+        </div>
+        
+        <!-- 연결 테스트 버튼 -->
+        <div class="mt-6 pt-4 border-t">
+          <button type="button" onclick="testConnection()" 
+                  class="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-base">
+            🔗 연결 테스트
+          </button>
+          <% if @external_site.persisted? %>
+            <button type="button" onclick="testConnectionWithSaved()" 
+                    class="w-full mt-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-base">
+              🔗 저장된 정보로 테스트
+            </button>
+            <p class="text-xs text-gray-500 mt-2 text-center">저장된 로그인 정보를 사용하여 테스트합니다.</p>
+          <% end %>
+        </div>
+        
+        <!-- 연결 테스트 결과 -->
+        <div id="connection-result" class="hidden mt-4 p-4 rounded-lg text-sm"></div>
+        
+        <!-- 디버그 로그 -->
+        <div id="debug-log" class="hidden mt-4">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="text-sm font-medium text-gray-700">디버그 로그</h4>
+            <button type="button" onclick="clearDebugLog()" class="text-xs text-gray-500 hover:text-gray-700">지우기</button>
+          </div>
+          <div id="debug-content" style="background:#0f172a; color:#22d3ee; padding:12px; border-radius:8px; font-size:12px; font-family:monospace; overflow:auto; max-height:300px; white-space:pre-wrap; word-break:break-all; line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">상태</h2>
+        
+        <%= f.label :active, class: "flex items-center cursor-pointer" do %>
+          <%= f.check_box :active, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+          <span class="text-sm font-medium text-gray-700">활성화</span>
+        <% end %>
+        <p class="text-xs text-gray-500 mt-2">비활성화하면 데이터 동기화가 중지됩니다.</p>
+      </div>
+      
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">디버그</h2>
+        <label class="flex items-center cursor-pointer">
+          <input type="checkbox" id="show-debug" onchange="toggleDebug()" class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2">
+          <span class="text-sm font-medium text-gray-700">디버그 모드</span>
+        </label>
+        <p class="text-xs text-gray-500 mt-2">연결 테스트 과정을 상세히 표시합니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_external_sites_path, class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @external_site.new_record? ? "등록" : "저장", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>
+
+<script>
+// 페이지 로드 시 필드 표시 초기화
+document.addEventListener('DOMContentLoaded', function() {
+  toggleLoginFields();
+  toggleDataFetchFields();
+});
+
+function toggleLoginFields() {
+  const loginType = document.getElementById('login-type').value;
+  const htmlFormSettings = document.getElementById('html-form-settings');
+  
+  if (loginType === 'html_form') {
+    htmlFormSettings.classList.remove('hidden');
+  } else {
+    htmlFormSettings.classList.add('hidden');
+  }
+}
+
+function toggleDataFetchFields() {
+  const fetchType = document.getElementById('data-fetch-type').value;
+  const apiSettings = document.getElementById('api-fetch-settings');
+  const scrapingSettings = document.getElementById('scraping-fetch-settings');
+  
+  if (fetchType === 'scraping') {
+    apiSettings.classList.add('hidden');
+    scrapingSettings.classList.remove('hidden');
+  } else {
+    apiSettings.classList.remove('hidden');
+    scrapingSettings.classList.add('hidden');
+  }
+}
+
+function log(message) {
+  const debugCheckbox = document.getElementById('show-debug');
+  const debugLog = document.getElementById('debug-log');
+  const debugContent = document.getElementById('debug-content');
+  
+  if (debugCheckbox && debugCheckbox.checked) {
+    debugLog.classList.remove('hidden');
+    const time = new Date().toLocaleTimeString();
+    debugContent.textContent += `[${time}] ${message}\n`;
+    debugContent.scrollTop = debugContent.scrollHeight;
+  }
+  console.log(message);
+}
+
+function toggleDebug() {
+  const debugCheckbox = document.getElementById('show-debug');
+  const debugLog = document.getElementById('debug-log');
+  if (debugCheckbox.checked) {
+    debugLog.classList.remove('hidden');
+  } else {
+    debugLog.classList.add('hidden');
+  }
+}
+
+function clearDebugLog() {
+  document.getElementById('debug-content').textContent = '';
+}
+
+function showResult(type, message) {
+  const resultDiv = document.getElementById('connection-result');
+  resultDiv.className = 'mt-4 p-4 rounded-lg text-sm';
+  if (type === 'success') {
+    resultDiv.className += ' bg-green-100 text-green-800 border border-green-300';
+  } else if (type === 'info') {
+    resultDiv.className += ' bg-blue-100 text-blue-800 border border-blue-300';
+  } else {
+    resultDiv.className += ' bg-red-100 text-red-800 border border-red-300';
+  }
+  resultDiv.innerHTML = message;
+  resultDiv.classList.remove('hidden');
+}
+
+async function testConnection() {
+  const url = document.getElementById('site-url').value.trim();
+  const loginApiPath = document.getElementById('login-api-path').value.trim() || '/api/login';
+  const loginId = document.getElementById('login-id').value.trim();
+  const password = document.getElementById('login-password').value;
+  const loginType = document.getElementById('login-type').value;
+  const loginIdField = document.querySelector('[name="external_site[login_id_field]"]')?.value || 'mb_id';
+  const loginPasswordField = document.querySelector('[name="external_site[login_password_field]"]')?.value || 'mb_password';
+  const loginSuccessIndicator = document.querySelector('[name="external_site[login_success_indicator]"]')?.value || '';
+  
+  log('=== 연결 테스트 시작 ===');
+  log('URL: ' + url);
+  log('로그인 방식: ' + (loginType === 'html_form' ? 'HTML 폼' : 'JSON API'));
+  log('로그인 경로: ' + loginApiPath);
+  log('아이디: ' + loginId);
+  log('비밀번호: ' + (password ? '입력됨 (' + password.length + '자)' : '미입력'));
+  if (loginType === 'html_form') {
+    log('아이디 필드: ' + loginIdField);
+    log('비밀번호 필드: ' + loginPasswordField);
+  }
+  
+  if (!url) {
+    showResult('error', '사이트 URL을 입력하세요.');
+    log('오류: URL 미입력');
+    return;
+  }
+  if (!loginId || !password) {
+    showResult('error', '아이디와 비밀번호를 입력하세요.');
+    log('오류: 로그인 정보 미입력');
+    return;
+  }
+  
+  showResult('info', '⏳ 연결 테스트 중...');
+  log('서버로 테스트 요청 전송...');
+  
+  try {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    log('CSRF 토큰: ' + csrfToken.substring(0, 20) + '...');
+    
+    const requestBody = { 
+      url: url,
+      login_api_path: loginApiPath,
+      login_id: loginId, 
+      password: password,
+      login_type: loginType,
+      login_id_field: loginIdField,
+      login_password_field: loginPasswordField,
+      login_success_indicator: loginSuccessIndicator
+    };
+    log('요청 데이터: ' + JSON.stringify({...requestBody, password: '***'}));
+    
+    const response = await fetch('/admin/external_sites/test_connection_ajax', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken
+      },
+      body: JSON.stringify(requestBody)
+    });
+    
+    log('응답 상태: ' + response.status + ' ' + response.statusText);
+    
+    const data = await response.json();
+    log('응답 데이터: ' + JSON.stringify(data));
+    
+    if (data.success) {
+      const userName = data.user?.name || data.user?.email || loginId;
+      showResult('success', '✅ <strong>연결 성공!</strong><br>사용자: ' + userName);
+      log('연결 성공! 사용자: ' + userName);
+    } else {
+      const debugText = Array.isArray(data.debug) ? data.debug.join('<br>') : (data.debug || '');
+      showResult('error', '❌ <strong>연결 실패</strong><br>' + (data.error || '알 수 없는 오류') + 
+        (debugText ? '<br><br><strong>디버그 정보:</strong><br><div style="background:#0f172a;color:#22d3ee;padding:12px;border-radius:8px;font-size:12px;font-family:monospace;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-all;line-height:1.5;">' + debugText + '</div>' : ''));
+      log('연결 실패: ' + (data.error || '알 수 없는 오류'));
+      if (data.debug) log('디버그: ' + (Array.isArray(data.debug) ? data.debug.join('\n') : data.debug));
+    }
+  } catch (error) {
+    showResult('error', '❌ <strong>요청 실패</strong><br>' + error.message);
+    log('예외 발생: ' + error.message);
+  }
+  
+  log('=== 연결 테스트 종료 ===');
+}
+
+<% if @external_site.persisted? %>
+async function testConnectionWithSaved() {
+  log('=== 저장된 정보로 연결 테스트 시작 ===');
+  
+  showResult('info', '⏳ 저장된 정보로 연결 테스트 중...');
+  
+  try {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    
+    const response = await fetch('/admin/external_sites/test_connection_ajax', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken
+      },
+      body: JSON.stringify({ 
+        external_site_id: <%= @external_site.id %>
+      })
+    });
+    
+    log('응답 상태: ' + response.status + ' ' + response.statusText);
+    
+    const data = await response.json();
+    log('응답 데이터: ' + JSON.stringify(data));
+    
+    if (data.success) {
+      const userName = data.user?.name || data.user?.email || '알 수 없음';
+      showResult('success', '✅ <strong>연결 성공!</strong><br>사용자: ' + userName);
+      log('연결 성공! 사용자: ' + userName);
+    } else {
+      const debugText = Array.isArray(data.debug) ? data.debug.join('<br>') : (data.debug || '');
+      showResult('error', '❌ <strong>연결 실패</strong><br>' + (data.error || '알 수 없는 오류') + 
+        (debugText ? '<br><br><strong>디버그 정보:</strong><br><div style="background:#0f172a;color:#22d3ee;padding:12px;border-radius:8px;font-size:12px;font-family:monospace;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-all;line-height:1.5;">' + debugText + '</div>' : ''));
+      log('연결 실패: ' + (data.error || '알 수 없는 오류'));
+    }
+  } catch (error) {
+    showResult('error', '❌ <strong>요청 실패</strong><br>' + error.message);
+    log('예외 발생: ' + error.message);
+  }
+  
+  log('=== 연결 테스트 종료 ===');
+}
+<% end %>
+
+// API 테스트 결과 표시
+function showApiResult(elementId, success, message, data = null, debug = null) {
+  const resultDiv = document.getElementById(elementId);
+  resultDiv.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'bg-blue-100', 'text-green-800', 'text-red-800', 'text-blue-800', 'border', 'border-green-300', 'border-red-300', 'border-blue-300');
+  
+  if (success) {
+    resultDiv.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-300');
+    let html = '✅ ' + message;
+    if (data) {
+      html += '<div style="background:#0f172a;color:#22d3ee;padding:12px;border-radius:8px;font-size:11px;font-family:monospace;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;line-height:1.4;margin-top:8px;">' + JSON.stringify(data, null, 2) + '</div>';
+    }
+    resultDiv.innerHTML = html;
+  } else {
+    resultDiv.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-300');
+    let html = '❌ ' + message;
+    if (debug) {
+      const debugText = Array.isArray(debug) ? debug.join('<br>') : debug;
+      html += '<div style="background:#0f172a;color:#22d3ee;padding:12px;border-radius:8px;font-size:11px;font-family:monospace;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;line-height:1.4;margin-top:8px;">' + debugText + '</div>';
+    }
+    resultDiv.innerHTML = html;
+  }
+  resultDiv.classList.remove('hidden');
+}
+
+// 게시판 목록 API 테스트
+async function testBoardsApi() {
+  const url = document.getElementById('site-url').value.trim();
+  const apiPath = document.getElementById('boards-api-path').value.trim() || '/api/boards';
+  
+  if (!url) {
+    showApiResult('boards-api-result', false, '사이트 URL을 먼저 입력하세요.');
+    return;
+  }
+  
+  <% if @external_site.persisted? %>
+  await testApiEndpoint('boards', url, apiPath, {}, 'boards-api-result');
+  <% else %>
+  showApiResult('boards-api-result', false, '먼저 사이트를 저장한 후 테스트하세요.');
+  <% end %>
+}
+
+// 게시글 목록 API 테스트
+async function testPostsApi() {
+  const url = document.getElementById('site-url').value.trim();
+  let apiPath = document.getElementById('posts-api-path').value.trim() || '/api/boards/{board_id}/posts';
+  const boardId = document.getElementById('test-board-id').value.trim();
+  
+  if (!url) {
+    showApiResult('posts-api-result', false, '사이트 URL을 먼저 입력하세요.');
+    return;
+  }
+  if (!boardId) {
+    showApiResult('posts-api-result', false, '테스트할 게시판 ID를 입력하세요.');
+    return;
+  }
+  
+  apiPath = apiPath.replace('{board_id}', boardId);
+  
+  <% if @external_site.persisted? %>
+  await testApiEndpoint('posts', url, apiPath, { board_id: boardId }, 'posts-api-result');
+  <% else %>
+  showApiResult('posts-api-result', false, '먼저 사이트를 저장한 후 테스트하세요.');
+  <% end %>
+}
+
+// 게시글 상세 API 테스트
+async function testPostApi() {
+  const url = document.getElementById('site-url').value.trim();
+  let apiPath = document.getElementById('post-api-path').value.trim() || '/api/posts/{post_id}';
+  const postId = document.getElementById('test-post-id').value.trim();
+  
+  if (!url) {
+    showApiResult('post-api-result', false, '사이트 URL을 먼저 입력하세요.');
+    return;
+  }
+  if (!postId) {
+    showApiResult('post-api-result', false, '테스트할 게시글 ID를 입력하세요.');
+    return;
+  }
+  
+  apiPath = apiPath.replace('{post_id}', postId);
+  
+  <% if @external_site.persisted? %>
+  await testApiEndpoint('post', url, apiPath, { post_id: postId }, 'post-api-result');
+  <% else %>
+  showApiResult('post-api-result', false, '먼저 사이트를 저장한 후 테스트하세요.');
+  <% end %>
+}
+
+// 공통 API 엔드포인트 테스트
+async function testApiEndpoint(type, url, apiPath, params, resultElementId) {
+  const resultDiv = document.getElementById(resultElementId);
+  resultDiv.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+  resultDiv.classList.add('bg-blue-100', 'text-blue-800', 'border', 'border-blue-300');
+  resultDiv.innerHTML = '⏳ 테스트 중...';
+  
+  log('API 테스트 시작: ' + type);
+  log('API 경로: ' + apiPath);
+  
+  try {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    
+    const response = await fetch('/admin/external_sites/test_api_endpoint', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken
+      },
+      body: JSON.stringify({
+        external_site_id: <%= @external_site.persisted? ? @external_site.id : 'null' %>,
+        api_type: type,
+        api_path: apiPath,
+        params: params
+      })
+    });
+    
+    const data = await response.json();
+    log('응답: ' + JSON.stringify(data));
+    
+    if (data.success) {
+      showApiResult(resultElementId, true, '성공! ' + (data.message || ''), data.data, data.debug);
+    } else {
+      showApiResult(resultElementId, false, data.error || '알 수 없는 오류', null, data.debug);
+    }
+  } catch (error) {
+    showApiResult(resultElementId, false, error.message);
+  }
+}
+
+// 그누보드 스크래핑 테스트
+async function testScraping() {
+  const url = document.getElementById('site-url').value.trim();
+  const gnuboardTables = document.querySelector('[name="external_site[gnuboard_tables]"]').value.trim();
+  const boardListPath = document.querySelector('[name="external_site[board_list_path]"]').value.trim() || '/bbs/board.php?bo_table={board_id}';
+  const postListSelector = document.querySelector('[name="external_site[post_list_selector]"]').value.trim() || '.bo_tit a';
+  const postTitleSelector = document.querySelector('[name="external_site[post_title_selector]"]').value.trim() || '.bo_tit a';
+  const postDateSelector = document.querySelector('[name="external_site[post_date_selector]"]').value.trim() || '.td_datetime';
+  const postAuthorSelector = document.querySelector('[name="external_site[post_author_selector]"]').value.trim() || '.sv_member';
+  const postIdPattern = document.querySelector('[name="external_site[post_id_pattern]"]').value.trim() || 'wr_id=(\\d+)';
+  
+  if (!url) {
+    showApiResult('scraping-result', false, '사이트 URL을 먼저 입력하세요.');
+    return;
+  }
+  
+  if (!gnuboardTables) {
+    showApiResult('scraping-result', false, '게시판 테이블 목록을 입력하세요.');
+    return;
+  }
+  
+  // 첫 번째 테이블로 테스트
+  const firstLine = gnuboardTables.split('\n')[0].trim();
+  const [boardId, boardName] = firstLine.split(':');
+  
+  if (!boardId) {
+    showApiResult('scraping-result', false, '게시판 테이블명 형식이 올바르지 않습니다.');
+    return;
+  }
+  
+  log('=== 스크래핑 테스트 시작 ===');
+  log('게시판: ' + boardId + ' (' + (boardName || '이름 없음') + ')');
+  
+  showApiResult('scraping-result', false, '테스트 중...');
+  document.getElementById('scraping-result').classList.remove('bg-red-100');
+  document.getElementById('scraping-result').classList.add('bg-blue-100', 'text-blue-800');
+  
+  <% if @external_site.persisted? %>
+  try {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    
+    const response = await fetch('/admin/external_sites/test_scraping', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken
+      },
+      body: JSON.stringify({
+        external_site_id: <%= @external_site.id %>,
+        board_id: boardId,
+        board_list_path: boardListPath,
+        post_list_selector: postListSelector,
+        post_title_selector: postTitleSelector,
+        post_date_selector: postDateSelector,
+        post_author_selector: postAuthorSelector,
+        post_id_pattern: postIdPattern
+      })
+    });
+    
+    const data = await response.json();
+    log('응답: ' + JSON.stringify(data));
+    
+    if (data.success) {
+      showApiResult('scraping-result', true, data.message || '스크래핑 성공!', data.data, data.debug);
+    } else {
+      showApiResult('scraping-result', false, data.error || '알 수 없는 오류', null, data.debug);
+    }
+  } catch (error) {
+    showApiResult('scraping-result', false, error.message);
+  }
+  <% else %>
+  showApiResult('scraping-result', false, '먼저 사이트를 저장한 후 테스트하세요.');
+  <% end %>
+  
+  log('=== 스크래핑 테스트 종료 ===');
+}
+</script>

@@ -1,0 +1,165 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 0;">외부 사이트 연동</h1>
+    <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">외부 사이트와 연동하여 게시판 데이터를 동기화합니다.</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <%= link_to sync_all_admin_external_sites_path, 
+        data: { turbo_method: :post, turbo_confirm: "모든 외부 사이트의 게시글을 동기화하시겠습니까?" },
+        style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border-radius: var(--border-radius, 8px); text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      전체 동기화
+    <% end %>
+    <%= link_to display_settings_admin_external_sites_path, 
+        style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: white; color: var(--primary-color, #3b82f6); border: 1px solid var(--primary-color, #3b82f6); border-radius: var(--border-radius, 8px); text-decoration: none;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+      표시 설정
+    <% end %>
+    <%= link_to new_admin_external_site_path, 
+        style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, #2563eb 100%); color: white; border-radius: var(--border-radius, 8px); text-decoration: none; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      새 사이트 등록
+    <% end %>
+  </div>
+</div>
+
+<div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); overflow: hidden;">
+  <div style="padding: 12px 20px; background: #f9fafb; border-bottom: 1px solid var(--border-color, #e5e7eb);">
+    <span style="font-size: 13px; color: var(--text-muted-color, #6b7280);">
+      총 <strong style="color: var(--primary-color, #3b82f6); font-weight: 600;"><%= @external_sites.total_count %></strong>개 사이트
+    </span>
+  </div>
+  
+  <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+    <colgroup>
+      <col style="width: 20%;">
+      <col style="width: 25%;">
+      <col style="width: 10%;">
+      <col style="width: 10%;">
+      <col style="width: 15%;">
+      <col style="width: 180px;">
+    </colgroup>
+    <thead>
+      <tr style="background: #f9fafb;">
+        <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">사이트명</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">URL</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">상태</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">게시판</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">마지막 연결</th>
+        <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">작업</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @external_sites.each_with_index do |site, index| %>
+        <tr style="border-bottom: 1px solid #f3f4f6; transition: background-color 0.15s;<%= index.even? ? '' : ' background: #fafafa;' %>"
+            onmouseover="this.style.backgroundColor='#f0f9ff'"
+            onmouseout="this.style.backgroundColor='<%= index.even? ? 'white' : '#fafafa' %>'">
+          <td style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center;">
+              <span style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #3b82f615 0%, #3b82f625 100%); border-radius: 8px; margin-right: 12px;">
+                <svg style="width: 18px; height: 18px; color: var(--primary-color, #3b82f6);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                </svg>
+              </span>
+              <div>
+                <div style="font-weight: 500; color: var(--text-color, #1f2937);"><%= site.name %></div>
+                <% if site.description.present? %>
+                  <div style="font-size: 12px; color: var(--text-muted-color, #6b7280);"><%= truncate(site.description, length: 30) %></div>
+                <% end %>
+              </div>
+            </div>
+          </td>
+          <td style="padding: 12px 16px;">
+            <a href="<%= site.url %>" target="_blank" style="font-size: 13px; color: var(--primary-color, #3b82f6); text-decoration: none;">
+              <%= truncate(site.url, length: 40) %>
+              <svg style="width: 12px; height: 12px; display: inline; margin-left: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </td>
+          <td style="padding: 12px 16px; text-align: center;">
+            <% if site.active? %>
+              <% if site.api_token.present? %>
+                <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #d1fae5; color: #059669;">연결됨</span>
+              <% else %>
+                <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #fef3c7; color: #b45309;">미연결</span>
+              <% end %>
+            <% else %>
+              <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: #f3f4f6; color: #6b7280;">비활성</span>
+            <% end %>
+            <% if site.last_error.present? %>
+              <div style="font-size: 11px; color: #dc2626; margin-top: 4px;" title="<%= site.last_error %>">오류 발생</div>
+            <% end %>
+          </td>
+          <td style="padding: 12px 16px; text-align: center;">
+            <span style="font-weight: 600; color: var(--primary-color, #3b82f6);"><%= site.external_boards.count %></span>
+            <span style="font-size: 12px; color: var(--text-muted-color, #6b7280);">개</span>
+          </td>
+          <td style="padding: 12px 16px; text-align: center; font-size: 13px; color: var(--text-muted-color, #6b7280);">
+            <% if site.last_connected_at %>
+              <%= time_ago_in_words(site.last_connected_at) %> 전
+            <% else %>
+              -
+            <% end %>
+          </td>
+          <td style="padding: 8px 12px; text-align: center; white-space: nowrap;">
+            <div style="display: inline-flex; gap: 4px; align-items: center;">
+              <%= link_to admin_external_site_path(site),
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #dbeafe; color: #1d4ed8; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                관리
+              <% end %>
+              <%= link_to edit_admin_external_site_path(site),
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #f3f4f6; color: #4b5563; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                편집
+              <% end %>
+              <%= link_to admin_external_site_path(site),
+                  data: { turbo_method: :delete, turbo_confirm: "정말 삭제하시겠습니까?" },
+                  style: "display: inline-flex; align-items: center; padding: 5px 10px; font-size: 11px; font-weight: 500; background: #fee2e2; color: #dc2626; border-radius: 4px; text-decoration: none;" do %>
+                <svg style="width: 11px; height: 11px; margin-right: 3px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                삭제
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  
+  <% if @external_sites.empty? %>
+    <div style="padding: 60px 20px; text-align: center;">
+      <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 40px; height: 40px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600; color: var(--text-color, #1f2937); margin: 0 0 8px 0;">등록된 외부 사이트가 없습니다</h3>
+      <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 0 0 20px 0;">새 외부 사이트를 등록하여 게시판을 연동하세요.</p>
+      <%= link_to new_admin_external_site_path, 
+          style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: var(--primary-color, #3b82f6); color: white; border-radius: 8px; text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        새 사이트 등록
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<div style="margin-top: 16px;">
+  <%= paginate @external_sites %>
+</div>

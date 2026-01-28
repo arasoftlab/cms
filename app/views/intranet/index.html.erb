@@ -1,0 +1,372 @@
+<% content_for :page_title, "인트라넷 홈" %>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- 환영 메시지 -->
+<div style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); border-radius: 20px; padding: 36px 40px; margin-bottom: 28px; position: relative; overflow: hidden;">
+  <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+  <div style="position: absolute; bottom: -30px; left: 30%; width: 100px; height: 100px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+  <h2 style="font-size: 28px; font-weight: 700; color: white; margin: 0 0 10px 0;">환영합니다!</h2>
+  <p style="font-size: 16px; color: rgba(255,255,255,0.85); margin: 0; line-height: 1.6;">사내 인트라넷에 오신 것을 환영합니다. 필요한 정보를 빠르게 찾아보세요.</p>
+</div>
+
+<!-- 통계 카드 -->
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 28px;">
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">전체 사용자</p>
+        <p style="font-size: 26px; font-weight: 700; color: #1e293b; margin: 8px 0 0 0;"><%= @stats[:total_users] %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">활성 사용자</p>
+        <p style="font-size: 26px; font-weight: 700; color: #10b981; margin: 8px 0 0 0;"><%= @stats[:active_users] %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">게시판 수</p>
+        <p style="font-size: 26px; font-weight: 700; color: #1e293b; margin: 8px 0 0 0;"><%= @stats[:total_boards] %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #8b5cf6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">전체 게시글</p>
+        <p style="font-size: 26px; font-weight: 700; color: #1e293b; margin: 8px 0 0 0;"><%= @stats[:total_posts] %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #f97316;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">오늘 게시글</p>
+        <p style="font-size: 26px; font-weight: 700; color: #3b82f6; margin: 8px 0 0 0;"><%= @stats[:today_posts] %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <div class="intranet-stat-card">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <p style="font-size: 13px; color: #64748b; margin: 0;">총 조회수</p>
+        <p style="font-size: 26px; font-weight: 700; color: #1e293b; margin: 8px 0 0 0;"><%= number_with_delimiter(@stats[:total_views]) %></p>
+      </div>
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: #ec4899;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 차트 섹션 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <!-- 일별 게시글 추이 -->
+  <div class="bg-white rounded-xl shadow-sm p-6">
+    <h3 class="font-semibold text-gray-800 mb-4">최근 7일 게시글 현황</h3>
+    <div class="h-64">
+      <canvas id="postsChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- 게시판별 게시글 수 -->
+  <div class="bg-white rounded-xl shadow-sm p-6">
+    <h3 class="font-semibold text-gray-800 mb-4">게시판별 게시글 현황</h3>
+    <div class="h-64">
+      <canvas id="boardsChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- 부서별 사용자 수 -->
+  <div class="bg-white rounded-xl shadow-sm p-6">
+    <h3 class="font-semibold text-gray-800 mb-4">부서별 사용자 현황</h3>
+    <div class="h-64">
+      <canvas id="departmentChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- 주간 조회수 추이 -->
+  <div class="bg-white rounded-xl shadow-sm p-6">
+    <h3 class="font-semibold text-gray-800 mb-4">주간 활동 추이</h3>
+    <div class="h-64">
+      <canvas id="viewsChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 외부 게시판 -->
+<% if @external_boards_for_dashboard.any? %>
+<div class="mb-8">
+  <h3 class="font-semibold text-gray-800 mb-4">외부 사이트 게시판</h3>
+  <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+    <% @external_boards_for_dashboard.each do |board| %>
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="p-4 border-b bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-semibold"><%= board.display_title %></h4>
+              <p class="text-indigo-100 text-xs mt-1"><%= board.external_site.name %></p>
+            </div>
+            <span class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </span>
+          </div>
+        </div>
+        
+        <ul class="divide-y">
+          <% board.display_posts.each do |post| %>
+            <li class="px-4 py-3 hover:bg-gray-50">
+              <%= link_to intranet_external_post_path(board, post.remote_id), class: "block" do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-gray-800 truncate flex-1 mr-2"><%= post.title %></span>
+                  <span class="text-xs text-gray-400 whitespace-nowrap">
+                    <%= post.remote_created_at&.strftime("%m/%d") || post.created_at.strftime("%m/%d") %>
+                  </span>
+                </div>
+                <% if post.author_name.present? %>
+                  <span class="text-xs text-gray-500"><%= post.author_name %></span>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+          
+          <% if board.display_posts.empty? %>
+            <li class="px-4 py-8 text-center text-gray-400 text-sm">
+              게시글이 없습니다.
+            </li>
+          <% end %>
+        </ul>
+        
+        <div class="p-3 border-t bg-gray-50 text-center">
+          <%= link_to "더보기 →", intranet_external_board_path(board),
+             class: "text-sm text-indigo-600 hover:text-indigo-800" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<!-- 빠른 링크 -->
+<% if @intranet_pages.any? %>
+<div class="mb-8">
+  <h3 class="font-semibold text-gray-800 mb-4">빠른 링크</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @intranet_pages.limit(6).each do |page| %>
+      <%= link_to intranet_page_path(page), class: "bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow group" do %>
+        <div class="flex items-start">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+            <% if page.icon.present? %>
+              <span class="text-xl"><%= page.icon %></span>
+            <% else %>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            <% end %>
+          </div>
+          <div class="ml-4 flex-1">
+            <h3 class="font-semibold text-gray-800 group-hover:text-blue-600"><%= page.title %></h3>
+            <% if page.meta_description.present? %>
+              <p class="text-sm text-gray-500 mt-1 line-clamp-2"><%= page.meta_description %></p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<% if @intranet_pages.empty? %>
+  <div class="bg-white rounded-xl p-12 text-center mb-8">
+    <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+    </svg>
+    <h3 class="text-lg font-medium text-gray-600 mb-2">아직 등록된 페이지가 없습니다</h3>
+    <p class="text-gray-500">관리자 페이지에서 인트라넷 페이지를 추가해주세요.</p>
+    <% if admin_signed_in? %>
+      <%= link_to "페이지 추가하기", new_admin_intranet_page_path, class: "inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" %>
+    <% end %>
+  </div>
+<% end %>
+
+<!-- 최근 업데이트 -->
+<% recent_pages = @intranet_pages.order(updated_at: :desc).limit(5) %>
+<% if recent_pages.any? %>
+  <div class="bg-white rounded-xl shadow-sm">
+    <div class="p-4 border-b">
+      <h3 class="font-semibold text-gray-800">최근 업데이트</h3>
+    </div>
+    <ul class="divide-y">
+      <% recent_pages.each do |page| %>
+        <li>
+          <%= link_to intranet_page_path(page), class: "flex items-center justify-between p-4 hover:bg-gray-50" do %>
+            <span class="text-gray-800"><%= page.title %></span>
+            <span class="text-sm text-gray-500"><%= page.updated_at.strftime("%Y-%m-%d %H:%M") %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 일별 게시글 차트
+  const postsCtx = document.getElementById('postsChart').getContext('2d');
+  new Chart(postsCtx, {
+    type: 'line',
+    data: {
+      labels: <%= raw @posts_by_day.map { |d| d[:date] }.to_json %>,
+      datasets: [{
+        label: '게시글 수',
+        data: <%= raw @posts_by_day.map { |d| d[:count] }.to_json %>,
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+
+  // 게시판별 게시글 차트
+  const boardsCtx = document.getElementById('boardsChart').getContext('2d');
+  new Chart(boardsCtx, {
+    type: 'doughnut',
+    data: {
+      labels: <%= raw @posts_by_board.map { |b| b[:name] }.to_json %>,
+      datasets: [{
+        data: <%= raw @posts_by_board.map { |b| b[:count] }.to_json %>,
+        backgroundColor: [
+          'rgb(59, 130, 246)',
+          'rgb(16, 185, 129)',
+          'rgb(245, 158, 11)',
+          'rgb(239, 68, 68)',
+          'rgb(139, 92, 246)',
+          'rgb(236, 72, 153)'
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { boxWidth: 12 }
+        }
+      }
+    }
+  });
+
+  // 부서별 사용자 차트
+  const deptCtx = document.getElementById('departmentChart').getContext('2d');
+  new Chart(deptCtx, {
+    type: 'bar',
+    data: {
+      labels: <%= raw @users_by_department.keys.to_json %>,
+      datasets: [{
+        label: '사용자 수',
+        data: <%= raw @users_by_department.values.to_json %>,
+        backgroundColor: 'rgba(139, 92, 246, 0.8)',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+
+  // 주간 조회수 차트
+  const viewsCtx = document.getElementById('viewsChart').getContext('2d');
+  new Chart(viewsCtx, {
+    type: 'bar',
+    data: {
+      labels: <%= raw @views_by_week.map { |w| w[:week] }.to_json %>,
+      datasets: [{
+        label: '조회수',
+        data: <%= raw @views_by_week.map { |w| w[:views] }.to_json %>,
+        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+});
+</script>

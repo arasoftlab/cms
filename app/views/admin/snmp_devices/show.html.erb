@@ -1,0 +1,245 @@
+<% type_info = @snmp_device.device_type_info %>
+
+<!-- 헤더 -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_snmp_devices_path, style: "color: #3b82f6; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 4px;" do %>
+        <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        SNMP 장비 관리
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 12px;">
+      <div style="width: 44px; height: 44px; background: <%= type_info[:color] %>; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 24px; height: 24px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <% case @snmp_device.device_type %>
+          <% when 'server' %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+          <% when 'network' %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+          <% when 'ups' %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          <% when 'printer' %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          <% when 'storage' %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          <% else %>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          <% end %>
+        </svg>
+      </div>
+      <%= @snmp_device.name %>
+    </h1>
+    <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;">
+      <%= @snmp_device.host %>:<%= @snmp_device.port %> · <%= type_info[:name] %> · 
+      <span style="display: inline-block; padding: 2px 8px; font-size: 12px; font-weight: 500; border-radius: 10px; background: <%= @snmp_device.snmp_version == '3' ? '#dbeafe' : '#f1f5f9' %>; color: <%= @snmp_device.snmp_version == '3' ? '#1d4ed8' : '#64748b' %>;">
+        SNMPv<%= @snmp_device.snmp_version %>
+        <% if @snmp_device.snmp_version == '3' %>
+          (<%= SnmpDevice::SECURITY_LEVELS[@snmp_device.security_level]&.dig(:name) || @snmp_device.security_level %>)
+        <% end %>
+      </span>
+    </p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <%= link_to query_oid_admin_snmp_device_path(@snmp_device), style: "display: inline-flex; align-items: center; padding: 10px 18px; background: #f59e0b; color: white; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      OID 조회
+    <% end %>
+    <%= link_to refresh_admin_snmp_device_path(@snmp_device), data: { turbo_method: :post }, style: "display: inline-flex; align-items: center; padding: 10px 18px; background: #64748b; color: white; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      새로고침
+    <% end %>
+    <%= link_to edit_admin_snmp_device_path(@snmp_device), style: "display: inline-flex; align-items: center; padding: 10px 18px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+      </svg>
+      설정
+    <% end %>
+  </div>
+</div>
+
+<% if @system_info[:success] %>
+  <!-- 시스템 정보 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: linear-gradient(135deg, <%= type_info[:color] %> 0%, <%= type_info[:color] %>cc 100%);">
+      <h3 style="font-size: 16px; font-weight: 600; color: white; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        시스템 정보
+      </h3>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+        <div>
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">시스템 이름</p>
+          <p style="font-size: 16px; color: #1e293b; margin: 0;"><%= @snmp_device.sys_name.presence || '-' %></p>
+        </div>
+        <div>
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">업타임</p>
+          <p style="font-size: 16px; color: #1e293b; margin: 0;"><%= @snmp_device.uptime_formatted %></p>
+        </div>
+        <div>
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">담당자</p>
+          <p style="font-size: 16px; color: #1e293b; margin: 0;"><%= @snmp_device.sys_contact.presence || '-' %></p>
+        </div>
+        <div>
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">위치</p>
+          <p style="font-size: 16px; color: #1e293b; margin: 0;"><%= @snmp_device.sys_location.presence || @snmp_device.location.presence || '-' %></p>
+        </div>
+        <div style="grid-column: span 2;">
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">설명</p>
+          <p style="font-size: 14px; color: #1e293b; margin: 0; word-break: break-word;"><%= @snmp_device.sys_descr.presence || '-' %></p>
+        </div>
+        <div style="grid-column: span 2;">
+          <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin: 0 0 4px 0;">OID</p>
+          <p style="font-size: 13px; font-family: monospace; color: #64748b; margin: 0;"><%= @snmp_device.sys_object_id.presence || '-' %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인터페이스 정보 -->
+  <% if @interfaces[:success] && @interfaces[:data].any? %>
+    <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+        <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <svg style="width: 20px; height: 20px; color: #10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+          네트워크 인터페이스 (<%= @interfaces[:data].count %>)
+        </h3>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+          <thead>
+            <tr style="background: #f8fafc;">
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">인터페이스</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">상태</th>
+              <th style="padding: 12px 16px; text-align: right; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">속도</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">MAC 주소</th>
+              <th style="padding: 12px 16px; text-align: right; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">In</th>
+              <th style="padding: 12px 16px; text-align: right; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">Out</th>
+              <th style="padding: 12px 16px; text-align: right; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">에러</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @interfaces[:data].first(20).each do |iface| %>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 12px 16px; font-size: 14px; color: #1e293b;"><%= iface[:descr].presence || "Interface #{iface[:index]}" %></td>
+                <td style="padding: 12px 16px; text-align: center;">
+                  <% if iface[:oper_status] == 1 %>
+                    <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; border-radius: 20px; background: #dcfce7; color: #16a34a;">
+                      <span style="width: 6px; height: 6px; background: #16a34a; border-radius: 50%;"></span>
+                      Up
+                    </span>
+                  <% else %>
+                    <span style="display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 500; border-radius: 20px; background: #f1f5f9; color: #64748b;">Down</span>
+                  <% end %>
+                </td>
+                <td style="padding: 12px 16px; text-align: right; font-size: 13px; color: #64748b;">
+                  <% if iface[:speed] && iface[:speed] > 0 %>
+                    <%= number_to_human(iface[:speed], units: { thousand: 'K', million: 'M', billion: 'G' }) %>bps
+                  <% else %>
+                    -
+                  <% end %>
+                </td>
+                <td style="padding: 12px 16px; font-family: monospace; font-size: 12px; color: #64748b;"><%= iface[:phys_address].presence || '-' %></td>
+                <td style="padding: 12px 16px; text-align: right; font-size: 13px; color: #64748b;"><%= number_to_human_size(iface[:in_octets] || 0) %></td>
+                <td style="padding: 12px 16px; text-align: right; font-size: 13px; color: #64748b;"><%= number_to_human_size(iface[:out_octets] || 0) %></td>
+                <td style="padding: 12px 16px; text-align: right; font-size: 13px; color: <%= (iface[:in_errors].to_i + iface[:out_errors].to_i) > 0 ? '#dc2626' : '#64748b' %>;"><%= (iface[:in_errors].to_i + iface[:out_errors].to_i) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <% if @interfaces[:data].count > 20 %>
+        <div style="padding: 12px 16px; background: #f8fafc; text-align: center; font-size: 13px; color: #64748b;">
+          ... 외 <%= @interfaces[:data].count - 20 %>개 인터페이스
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- 스토리지 정보 -->
+  <% if @storage[:success] && @storage[:data].any? %>
+    <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+        <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <svg style="width: 20px; height: 20px; color: #8b5cf6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+          스토리지 (<%= @storage[:data].count %>)
+        </h3>
+      </div>
+      <div style="padding: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+          <% @storage[:data].select { |s| s[:size] > 0 }.first(10).each do |storage| %>
+            <div style="padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <p style="font-size: 14px; font-weight: 600; color: #1e293b; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= storage[:descr].presence || "Storage #{storage[:index]}" %></p>
+                <span style="font-size: 13px; font-weight: 600; color: <%= storage[:percent_used] > 90 ? '#dc2626' : storage[:percent_used] > 70 ? '#f59e0b' : '#16a34a' %>;"><%= storage[:percent_used] %>%</span>
+              </div>
+              <div style="height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                <div style="height: 100%; width: <%= storage[:percent_used] %>%; background: <%= storage[:percent_used] > 90 ? '#dc2626' : storage[:percent_used] > 70 ? '#f59e0b' : '#16a34a' %>;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748b;">
+                <span>사용: <%= number_to_human_size(storage[:used]) %></span>
+                <span>전체: <%= number_to_human_size(storage[:size]) %></span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- 프로세서 정보 -->
+  <% if @processors[:success] && @processors[:data].any? %>
+    <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+        <h3 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <svg style="width: 20px; height: 20px; color: #f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+          CPU 사용률 (<%= @processors[:data].count %> 코어)
+        </h3>
+      </div>
+      <div style="padding: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;">
+          <% @processors[:data].each_with_index do |proc, idx| %>
+            <div style="text-align: center; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px;">
+              <p style="font-size: 12px; color: #64748b; margin: 0 0 8px 0;">CPU <%= idx + 1 %></p>
+              <p style="font-size: 28px; font-weight: 700; color: <%= proc[:load].to_i > 90 ? '#dc2626' : proc[:load].to_i > 70 ? '#f59e0b' : '#16a34a' %>; margin: 0;"><%= proc[:load] || 0 %>%</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+<% else %>
+  <!-- 연결 실패 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 60px 20px; text-align: center;">
+    <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <svg style="width: 40px; height: 40px; color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">연결 오류</h3>
+    <p style="font-size: 14px; color: #94a3b8; margin: 0 0 20px 0;"><%= @system_info[:error] %></p>
+    <%= link_to edit_admin_snmp_device_path(@snmp_device), style: "display: inline-flex; align-items: center; padding: 12px 24px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      설정 확인
+    <% end %>
+  </div>
+<% end %>

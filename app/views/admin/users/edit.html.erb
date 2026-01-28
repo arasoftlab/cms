@@ -1,0 +1,6 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold">사용자 편집 - <%= @user.name %></h1>
+  <%= link_to "권한 관리", permissions_admin_user_path(@user), class: "bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700" %>
+</div>
+
+<%= render "form" %>

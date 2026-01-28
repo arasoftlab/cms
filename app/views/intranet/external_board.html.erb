@@ -1,0 +1,165 @@
+<% content_for :page_title, @external_board.display_title %>
+
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span><%= @external_board.display_title %></span>
+<% end %>
+
+<div class="intranet-card">
+  <!-- 헤더 -->
+  <div style="padding: 24px 28px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h2 style="font-size: 22px; font-weight: 700; color: white; margin: 0;"><%= @external_board.display_title %></h2>
+        <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 8px 0 0 0; display: flex; align-items: center; gap: 12px;">
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+            </svg>
+            <%= @external_site.name %>
+          </span>
+          <% if @external_board.last_synced_at %>
+            <span style="display: flex; align-items: center; gap: 6px; color: #fef08a;">
+              <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              동기화: <%= time_ago_in_words(@external_board.last_synced_at) %> 전
+            </span>
+          <% end %>
+        </p>
+      </div>
+      
+      <a href="<%= @external_site.url %>/bbs/board.php?bo_table=<%= @external_board.identifier %>" 
+         target="_blank"
+         style="display: inline-flex; align-items: center; padding: 10px 18px; background: rgba(255,255,255,0.2); color: white; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.2s;"
+         onmouseover="this.style.background='rgba(255,255,255,0.3)'"
+         onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+        원본 사이트
+      </a>
+    </div>
+  </div>
+
+  <!-- 검색 및 옵션 바 -->
+  <div style="padding: 12px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; white-space: nowrap;">
+    <!-- 왼쪽: 총건수 -->
+    <span style="font-size: 13px; color: #475569;">
+      총 <span style="font-weight: 700; color: #6366f1;"><%= number_with_delimiter(@posts.total_count) %></span>건
+    </span>
+    
+    <!-- 가운데: 검색 -->
+    <%= form_with url: intranet_external_board_path(@external_board), method: :get, local: true, style: "display: flex; align-items: center; gap: 6px; margin: 0;" do %>
+      <select name="search_type" style="padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; background: white; color: #475569;">
+        <option value="all" <%= 'selected' if @search_type == 'all' %>>전체</option>
+        <option value="title" <%= 'selected' if @search_type == 'title' %>>제목</option>
+        <option value="author" <%= 'selected' if @search_type == 'author' %>>작성자</option>
+      </select>
+      <input type="text" name="q" value="<%= @search_keyword %>" placeholder="검색어" 
+             style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; width: 280px;">
+      <button type="submit" style="padding: 6px 14px; background: #6366f1; color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer;">검색</button>
+      <% if @search_keyword.present? %>
+        <%= link_to "초기화", intranet_external_board_path(@external_board), style: "font-size: 12px; color: #64748b; text-decoration: none; margin-left: 4px;" %>
+      <% end %>
+    <% end %>
+    
+    <!-- 오른쪽: 표시개수 -->
+    <select onchange="changePerPage(this.value)" style="padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; background: white; color: #475569;">
+      <option value="10" <%= 'selected' if @per_page == 10 %>>10개</option>
+      <option value="20" <%= 'selected' if @per_page == 20 %>>20개</option>
+      <option value="50" <%= 'selected' if @per_page == 50 %>>50개</option>
+      <option value="100" <%= 'selected' if @per_page == 100 %>>100개</option>
+    </select>
+  </div>
+  
+  <% if @search_keyword.present? %>
+    <div style="padding: 14px 28px; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-bottom: 1px solid #bfdbfe;">
+      <span style="font-size: 14px; color: #1e40af;">
+        "<strong><%= @search_keyword %></strong>" 검색 결과: <strong><%= @posts.total_count %></strong>건
+      </span>
+    </div>
+  <% end %>
+  
+  <script>
+    function changePerPage(value) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('per_page', value);
+      url.searchParams.delete('page');
+      window.location.href = url.toString();
+    }
+  </script>
+
+  <!-- 게시글 목록 -->
+  <% if @posts.any? %>
+    <% viewed_post_id = params[:viewed].to_s %>
+    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+      <colgroup>
+        <col style="width: 80px;">
+        <col style="width: auto;">
+        <col style="width: 210px;">
+        <col style="width: 165px;">
+      </colgroup>
+      <thead>
+        <tr style="background: #f8fafc;">
+          <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">번호</th>
+          <th style="padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">제목</th>
+          <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">작성자</th>
+          <th style="padding: 14px 16px; text-align: center; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">날짜</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @posts.each_with_index do |post, idx| %>
+          <% is_viewed = post.remote_id.to_s == viewed_post_id %>
+          <tr id="post-<%= post.remote_id %>"
+              style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s; <%= is_viewed ? 'background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-left: 4px solid #f59e0b;' : '' %>" 
+              onmouseover="this.style.backgroundColor='#f8fafc'" 
+              onmouseout="this.style.backgroundColor='<%= is_viewed ? '#fef3c7' : 'white' %>'">
+            <td style="padding: 14px 16px; text-align: center; font-size: 13px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <%= post.remote_id %>
+            </td>
+            <td style="padding: 14px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <%= link_to intranet_external_post_path(@external_board, post.remote_id), 
+                  style: "color: #{is_viewed ? '#b45309' : '#1e293b'}; text-decoration: none; font-size: 14px; font-weight: #{is_viewed ? '600' : '500'};" do %>
+                <%= post.title %>
+              <% end %>
+            </td>
+            <td style="padding: 14px 16px; text-align: center; font-size: 14px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <%= post.author_name.presence || "-" %>
+            </td>
+            <td style="padding: 14px 16px; text-align: center; font-size: 13px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <%= post.remote_created_at&.strftime("%Y-%m-%d") || post.created_at.strftime("%Y-%m-%d") %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    
+    <% if viewed_post_id.present? %>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var viewedRow = document.getElementById('post-<%= viewed_post_id %>');
+        if (viewedRow) {
+          viewedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    </script>
+    <% end %>
+
+    <!-- 페이지네이션 -->
+    <div style="padding: 20px 28px; border-top: 1px solid #f1f5f9; display: flex; justify-content: center;">
+      <%= paginate @posts %>
+    </div>
+  <% else %>
+    <div style="padding: 80px 20px; text-align: center;">
+      <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 40px; height: 40px; color: #cbd5e1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 8px 0;">등록된 게시글이 없습니다</h3>
+      <p style="font-size: 14px; color: #94a3b8; margin: 0;">동기화를 실행하거나 원본 사이트를 확인하세요.</p>
+    </div>
+  <% end %>
+</div>

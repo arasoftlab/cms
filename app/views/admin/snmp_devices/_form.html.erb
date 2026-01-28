@@ -1,0 +1,228 @@
+<%= form_with model: [:admin, @snmp_device], style: "display: flex; flex-direction: column; gap: 24px;" do |f| %>
+  <% if @snmp_device.errors.any? %>
+    <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border: 1px solid #fecaca; border-radius: 12px; padding: 16px 20px;">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <svg style="width: 20px; height: 20px; color: #dc2626; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <h3 style="font-size: 14px; font-weight: 600; color: #dc2626; margin: 0 0 8px 0;">오류가 발생했습니다:</h3>
+          <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #b91c1c;">
+            <% @snmp_device.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- 기본 정보 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+        </svg>
+        장비 정보
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+        <div style="grid-column: span 2;">
+          <%= f.label :name, "장비명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :name, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: 코어 스위치", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :device_type, "장비 유형", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.select :device_type, SnmpDevice::DEVICE_TYPES.map { |k, v| [v[:name], k] }, {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;" %>
+        </div>
+
+        <div>
+          <%= f.label :manufacturer, "제조사", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :manufacturer, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: Cisco" %>
+        </div>
+
+        <div>
+          <%= f.label :model, "모델명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :model, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: Catalyst 2960" %>
+        </div>
+
+        <div>
+          <%= f.label :location, "설치 위치", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :location, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: 본관 B1 서버실" %>
+        </div>
+
+        <div>
+          <%= f.label :position, "순서", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :position, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 0 %>
+        </div>
+
+        <div style="grid-column: span 2;">
+          <%= f.label :description, "설명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_area :description, rows: 2, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; resize: vertical;", placeholder: "장비에 대한 추가 설명" %>
+        </div>
+
+        <div style="display: flex; align-items: center; padding-top: 10px;">
+          <%= f.check_box :active, style: "width: 18px; height: 18px; accent-color: #3b82f6;" %>
+          <%= f.label :active, "활성화", style: "margin-left: 10px; font-size: 14px; color: #374151;" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNMP 설정 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+        SNMP 연결 설정
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+        <div>
+          <%= f.label :host, "호스트 (IP 주소)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :host, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: 192.168.1.1", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :port, "포트", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :port, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 1, max: 65535 %>
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">기본값: 161</p>
+        </div>
+
+        <div>
+          <%= f.label :snmp_version, "SNMP 버전", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.select :snmp_version, [['SNMPv1', '1'], ['SNMPv2c', '2c'], ['SNMPv3', '3']], {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;", onchange: "toggleSnmpVersion()" %>
+        </div>
+
+        <div>
+          <%= f.label :timeout, "타임아웃 (초)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :timeout, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 1, max: 60 %>
+        </div>
+
+        <div>
+          <%= f.label :retries, "재시도 횟수", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :retries, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 0, max: 5 %>
+        </div>
+      </div>
+
+      <!-- SNMP v1/v2c 설정 -->
+      <div id="snmp-v1v2c-settings" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+        <h3 style="font-size: 14px; font-weight: 600; color: #475569; margin: 0 0 16px 0;">SNMPv1/v2c 설정</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+          <div>
+            <%= f.label :community, "커뮤니티 문자열", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+            <%= f.text_field :community, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: public" %>
+            <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">읽기 전용 커뮤니티 (기본값: public)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SNMP v3 설정 -->
+      <div id="snmp-v3-settings" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: none;">
+        <h3 style="font-size: 14px; font-weight: 600; color: #475569; margin: 0 0 16px 0;">SNMPv3 보안 설정</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+          <div>
+            <%= f.label :security_name, "보안 이름 (Username)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+            <%= f.text_field :security_name, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: snmpuser" %>
+          </div>
+
+          <div>
+            <%= f.label :security_level, "보안 수준", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+            <%= f.select :security_level, SnmpDevice::SECURITY_LEVELS.map { |k, v| [v[:name], k] }, {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;", onchange: "toggleSecurityLevel()" %>
+          </div>
+
+          <div>
+            <%= f.label :context_name, "컨텍스트 이름 (선택)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+            <%= f.text_field :context_name, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "선택 사항" %>
+          </div>
+        </div>
+
+        <!-- 인증 설정 (authNoPriv, authPriv) -->
+        <div id="auth-settings" style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 8px; display: none;">
+          <h4 style="font-size: 13px; font-weight: 600; color: #475569; margin: 0 0 12px 0;">인증 설정</h4>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+            <div>
+              <%= f.label :auth_protocol, "인증 프로토콜", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.select :auth_protocol, SnmpDevice::AUTH_PROTOCOLS.map { |k, v| [v, k] }, {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;" %>
+            </div>
+            <div>
+              <%= f.label :auth_password, "인증 비밀번호", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.password_field :auth_password, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: @snmp_device.persisted? ? "변경하려면 입력" : "최소 8자" %>
+              <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">최소 8자 이상</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 암호화 설정 (authPriv만) -->
+        <div id="priv-settings" style="margin-top: 12px; padding: 16px; background: #f8fafc; border-radius: 8px; display: none;">
+          <h4 style="font-size: 13px; font-weight: 600; color: #475569; margin: 0 0 12px 0;">암호화 설정</h4>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+            <div>
+              <%= f.label :priv_protocol, "암호화 프로토콜", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.select :priv_protocol, SnmpDevice::PRIV_PROTOCOLS.map { |k, v| [v, k] }, {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;" %>
+            </div>
+            <div>
+              <%= f.label :priv_password, "암호화 비밀번호", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.password_field :priv_password, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: @snmp_device.persisted? ? "변경하려면 입력" : "최소 8자" %>
+              <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">최소 8자 이상</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSnmpVersion() {
+      var version = document.getElementById('snmp_device_snmp_version').value;
+      var v1v2cSettings = document.getElementById('snmp-v1v2c-settings');
+      var v3Settings = document.getElementById('snmp-v3-settings');
+      
+      if (version === '3') {
+        v1v2cSettings.style.display = 'none';
+        v3Settings.style.display = 'block';
+        toggleSecurityLevel();
+      } else {
+        v1v2cSettings.style.display = 'block';
+        v3Settings.style.display = 'none';
+      }
+    }
+
+    function toggleSecurityLevel() {
+      var level = document.getElementById('snmp_device_security_level').value;
+      var authSettings = document.getElementById('auth-settings');
+      var privSettings = document.getElementById('priv-settings');
+      
+      if (level === 'noAuthNoPriv') {
+        authSettings.style.display = 'none';
+        privSettings.style.display = 'none';
+      } else if (level === 'authNoPriv') {
+        authSettings.style.display = 'block';
+        privSettings.style.display = 'none';
+      } else if (level === 'authPriv') {
+        authSettings.style.display = 'block';
+        privSettings.style.display = 'block';
+      }
+    }
+
+    // 페이지 로드 시 초기화
+    document.addEventListener('DOMContentLoaded', function() {
+      toggleSnmpVersion();
+    });
+    document.addEventListener('turbo:load', function() {
+      toggleSnmpVersion();
+    });
+  </script>
+
+  <!-- 버튼 -->
+  <div style="display: flex; justify-content: flex-end; gap: 12px;">
+    <%= link_to "취소", admin_snmp_devices_path, style: "display: inline-flex; align-items: center; padding: 10px 20px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 500; color: #64748b; text-decoration: none; background: white;" %>
+    <%= f.submit @snmp_device.new_record? ? "등록" : "저장", style: "display: inline-flex; align-items: center; padding: 10px 24px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;" %>
+  </div>
+<% end %>

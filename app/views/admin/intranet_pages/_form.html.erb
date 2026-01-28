@@ -1,0 +1,212 @@
+<%= form_with model: [:admin, @intranet_page], style: "display: flex; flex-direction: column; gap: 24px;" do |f| %>
+  <% if @intranet_page.errors.any? %>
+    <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border: 1px solid #fecaca; border-radius: 12px; padding: 16px 20px;">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <svg style="width: 20px; height: 20px; color: #dc2626; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <h3 style="font-size: 14px; font-weight: 600; color: #dc2626; margin: 0 0 8px 0;">오류가 발생했습니다:</h3>
+          <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #b91c1c;">
+            <% @intranet_page.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- 기본 정보 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        기본 정보
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+        <div style="grid-column: span 2;">
+          <%= f.label :title, "제목", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :title, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "페이지 제목" %>
+        </div>
+
+        <div>
+          <%= f.label :slug, "슬러그 (URL)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :slug, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "자동 생성됨" %>
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">비워두면 제목에서 자동 생성됩니다.</p>
+        </div>
+
+        <div>
+          <%= f.label :icon, "아이콘 (이모지)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :icon, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "📄" %>
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">사이드바에 표시될 이모지 (예: 📋, 📊, 👥)</p>
+        </div>
+
+        <div>
+          <%= f.label :status, "상태", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.select :status, [["초안", "draft"], ["게시됨", "published"], ["보관됨", "archived"]], {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;" %>
+        </div>
+
+        <div>
+          <%= f.label :position, "순서", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :position, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 0 %>
+        </div>
+
+        <div style="display: flex; align-items: center; padding-top: 28px;">
+          <%= f.check_box :show_in_sidebar, style: "width: 18px; height: 18px; accent-color: #6366f1;" %>
+          <%= f.label :show_in_sidebar, "사이드바에 표시", style: "margin-left: 10px; font-size: 14px; color: #374151;" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 컨텐츠 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        컨텐츠
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <%= f.label :content, "내용", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+      <%= f.text_area :content, rows: 20, class: "wysiwyg-editor", style: "width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; line-height: 1.6;" %>
+    </div>
+  </div>
+
+  <!-- 첨부파일 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+        </svg>
+        첨부파일
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <% if @intranet_page.persisted? && @intranet_page.attachments.attached? %>
+        <div style="margin-bottom: 20px;">
+          <p style="font-size: 14px; font-weight: 500; color: #374151; margin: 0 0 12px 0;">현재 첨부파일</p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <% @intranet_page.attachments.each do |attachment| %>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <div>
+                    <p style="font-size: 14px; font-weight: 500; color: #1e293b; margin: 0;"><%= attachment.filename %></p>
+                    <p style="font-size: 12px; color: #94a3b8; margin: 4px 0 0 0;"><%= number_to_human_size(attachment.byte_size) %></p>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <%= link_to rails_blob_path(attachment, disposition: "attachment"), style: "display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12px; color: #6366f1; background: #eef2ff; border-radius: 6px; text-decoration: none;" do %>
+                    <svg style="width: 14px; height: 14px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    다운로드
+                  <% end %>
+                  <%= link_to delete_attachment_admin_intranet_page_path(@intranet_page, attachment_id: attachment.id), data: { turbo_method: :delete, turbo_confirm: "이 첨부파일을 삭제하시겠습니까?" }, style: "display: inline-flex; align-items: center; padding: 6px 12px; font-size: 12px; color: #dc2626; background: #fef2f2; border-radius: 6px; text-decoration: none;" do %>
+                    <svg style="width: 14px; height: 14px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    삭제
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      
+      <div>
+        <%= f.label :attachments, "새 파일 추가", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+        <div id="file-drop-zone" style="border: 2px dashed #e2e8f0; border-radius: 8px; padding: 32px; text-align: center; transition: all 0.2s; cursor: pointer;"
+             ondragover="event.preventDefault(); this.style.borderColor='#6366f1'; this.style.background='#f5f3ff';"
+             ondragleave="this.style.borderColor='#e2e8f0'; this.style.background='white';"
+             ondrop="event.preventDefault(); this.style.borderColor='#e2e8f0'; this.style.background='white'; document.getElementById('intranet_page_attachments').files = event.dataTransfer.files; updateFileList();"
+             onclick="document.getElementById('intranet_page_attachments').click();">
+          <svg style="width: 48px; height: 48px; color: #cbd5e1; margin: 0 auto 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <p style="font-size: 14px; color: #64748b; margin: 0;">파일을 드래그하거나 클릭하여 업로드</p>
+          <p style="font-size: 12px; color: #94a3b8; margin: 8px 0 0 0;">PDF, Word, Excel, 이미지 등 모든 파일 형식 지원</p>
+        </div>
+        <%= f.file_field :attachments, multiple: true, style: "display: none;", onchange: "updateFileList()" %>
+        <div id="selected-files" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateFileList() {
+      const input = document.getElementById('intranet_page_attachments');
+      const container = document.getElementById('selected-files');
+      container.innerHTML = '';
+      
+      if (input.files.length > 0) {
+        const list = document.createElement('div');
+        list.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
+        
+        for (let i = 0; i < input.files.length; i++) {
+          const file = input.files[i];
+          const item = document.createElement('div');
+          item.style.cssText = 'display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f0fdf4; border-radius: 6px; border: 1px solid #bbf7d0;';
+          item.innerHTML = `
+            <svg style="width: 16px; height: 16px; color: #16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span style="font-size: 14px; color: #166534;">${file.name}</span>
+            <span style="font-size: 12px; color: #4ade80; margin-left: auto;">${formatFileSize(file.size)}</span>
+          `;
+          list.appendChild(item);
+        }
+        container.appendChild(list);
+      }
+    }
+    
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+  </script>
+
+  <!-- SEO 설정 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        SEO 설정
+      </h2>
+    </div>
+    <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <%= f.label :meta_title, "메타 제목", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+        <%= f.text_field :meta_title, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "브라우저 탭에 표시될 제목" %>
+      </div>
+
+      <div>
+        <%= f.label :meta_description, "메타 설명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+        <%= f.text_area :meta_description, rows: 3, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; resize: vertical;", placeholder: "페이지 설명" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 버튼 -->
+  <div style="display: flex; justify-content: flex-end; gap: 12px;">
+    <%= link_to "취소", admin_intranet_pages_path, style: "display: inline-flex; align-items: center; padding: 10px 20px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 500; color: #64748b; text-decoration: none; background: white;" %>
+    <%= f.submit @intranet_page.new_record? ? "생성" : "저장", style: "display: inline-flex; align-items: center; padding: 10px 24px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;" %>
+  </div>
+<% end %>

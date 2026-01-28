@@ -1,0 +1,46 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold"><%= @intranet_page.title %></h1>
+  <div class="flex space-x-2">
+    <%= link_to "미리보기", intranet_page_path(@intranet_page), target: "_blank", class: "bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700" %>
+    <%= link_to "편집", edit_admin_intranet_page_path(@intranet_page), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow">
+  <div class="p-6 border-b">
+    <dl class="grid grid-cols-2 gap-4">
+      <div>
+        <dt class="text-sm text-gray-500">슬러그</dt>
+        <dd class="font-mono"><%= @intranet_page.slug %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">상태</dt>
+        <dd>
+          <% case @intranet_page.status %>
+          <% when "draft" %>
+            <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">초안</span>
+          <% when "published" %>
+            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">게시됨</span>
+          <% when "archived" %>
+            <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">보관됨</span>
+          <% end %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">순서</dt>
+        <dd><%= @intranet_page.position %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">사이드바 표시</dt>
+        <dd><%= @intranet_page.show_in_sidebar? ? "예" : "아니오" %></dd>
+      </div>
+    </dl>
+  </div>
+  
+  <div class="p-6">
+    <h3 class="text-lg font-semibold mb-4">컨텐츠 미리보기</h3>
+    <div class="prose max-w-none border rounded-lg p-4 bg-gray-50">
+      <%= raw @intranet_page.content %>
+    </div>
+  </div>
+</div>

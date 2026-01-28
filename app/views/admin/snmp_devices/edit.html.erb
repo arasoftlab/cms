@@ -1,0 +1,17 @@
+<!-- 헤더 -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_snmp_devices_path, style: "color: #3b82f6; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 4px;" do %>
+        <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        SNMP 장비 관리
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0;">SNMP 장비 편집</h1>
+    <p style="font-size: 14px; color: #64748b; margin: 8px 0 0 0;"><%= @snmp_device.name %></p>
+  </div>
+</div>
+
+<%= render "form" %>

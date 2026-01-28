@@ -1,0 +1,120 @@
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <div class="flex items-center space-x-2 text-sm text-gray-500 mb-1">
+      <%= link_to @external_site.name, admin_external_site_path(@external_site), class: "hover:text-gray-700" %>
+      <span>/</span>
+      <%= link_to @external_board.name, admin_external_site_external_board_path(@external_site, @external_board), class: "hover:text-gray-700" %>
+    </div>
+    <h1 class="text-2xl font-bold">게시판 설정</h1>
+  </div>
+</div>
+
+<%= form_with model: [@external_site, @external_board], url: admin_external_site_external_board_path(@external_site, @external_board), method: :patch, class: "space-y-6" do |f| %>
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold mb-4">기본 정보</h2>
+    
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">게시판명</label>
+        <p class="text-gray-600"><%= @external_board.name %></p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">식별자</label>
+        <p class="font-mono text-gray-600"><%= @external_board.identifier %></p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">게시판 유형</label>
+        <p class="text-gray-600"><%= @external_board.board_type || "-" %></p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">원격 ID</label>
+        <p class="text-gray-600"><%= @external_board.remote_id %></p>
+      </div>
+    </div>
+    
+    <% if @external_board.description.present? %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">설명</label>
+        <p class="text-gray-600"><%= @external_board.description %></p>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold mb-4">동기화 설정</h2>
+    
+    <div class="space-y-4">
+      <%= f.label :active, class: "flex items-center cursor-pointer" do %>
+        <%= f.check_box :active, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+        <span class="text-sm font-medium text-gray-700">활성화</span>
+      <% end %>
+      <p class="text-xs text-gray-500 ml-6">비활성화하면 이 게시판의 데이터가 사용되지 않습니다.</p>
+      
+      <%= f.label :sync_enabled, class: "flex items-center cursor-pointer" do %>
+        <%= f.check_box :sync_enabled, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+        <span class="text-sm font-medium text-gray-700">자동 동기화</span>
+      <% end %>
+      <p class="text-xs text-gray-500 ml-6">자동으로 게시글을 동기화합니다.</p>
+      
+      <div class="ml-6">
+        <%= f.label :sync_interval, "동기화 간격 (분)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.number_field :sync_interval, min: 5, max: 1440, class: "w-32 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <p class="text-xs text-gray-500 mt-1">최소 5분 ~ 최대 1440분 (24시간)</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 표시 설정 -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold mb-4">표시 설정</h2>
+    
+    <div class="space-y-4">
+      <%= f.label :display_enabled, class: "flex items-center cursor-pointer" do %>
+        <%= f.check_box :display_enabled, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+        <span class="text-sm font-medium text-gray-700">사이트에 표시</span>
+      <% end %>
+      <p class="text-xs text-gray-500 ml-6">이 게시판을 선택한 위치에 표시합니다.</p>
+      
+      <%= f.label :show_on_dashboard, class: "flex items-center cursor-pointer" do %>
+        <%= f.check_box :show_on_dashboard, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+        <span class="text-sm font-medium text-gray-700">대시보드에 표시</span>
+      <% end %>
+      <p class="text-xs text-gray-500 ml-6">인트라넷 대시보드에 이 게시판을 표시합니다.</p>
+      
+      <div class="grid grid-cols-2 gap-4 mt-4">
+        <div>
+          <%= f.label :custom_title, "표시 제목", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :custom_title, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: @external_board.name %>
+          <p class="text-xs text-gray-500 mt-1">비워두면 기본 게시판명 사용</p>
+        </div>
+        
+        <div>
+          <%= f.label :display_location, "표시 위치", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :display_location, [
+            ["인트라넷", "intranet"],
+            ["메인 페이지", "main"],
+            ["사이드바", "sidebar"]
+          ], {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <%= f.label :max_posts, "최대 표시 게시글 수", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :max_posts, min: 1, max: 50, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+        
+        <div>
+          <%= f.label :display_order, "표시 순서", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.number_field :display_order, min: 0, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          <p class="text-xs text-gray-500 mt-1">숫자가 작을수록 먼저 표시</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_external_site_external_board_path(@external_site, @external_board), class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit "저장", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>

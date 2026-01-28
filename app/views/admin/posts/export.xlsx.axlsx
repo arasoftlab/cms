@@ -1,0 +1,52 @@
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: @board.name) do |sheet|
+  # 헤더 스타일
+  header_style = sheet.styles.add_style(
+    bg_color: "4472C4",
+    fg_color: "FFFFFF",
+    b: true,
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "000000" }
+  )
+  
+  # 일반 셀 스타일
+  cell_style = sheet.styles.add_style(
+    alignment: { vertical: :center, wrap_text: true },
+    border: { style: :thin, color: "CCCCCC" }
+  )
+  
+  # 날짜 스타일
+  date_style = sheet.styles.add_style(
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" },
+    format_code: "yyyy-mm-dd hh:mm"
+  )
+  
+  # 숫자 스타일
+  number_style = sheet.styles.add_style(
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" }
+  )
+
+  # 헤더
+  sheet.add_row ["번호", "제목", "작성자", "이메일", "카테고리", "공지여부", "상태", "조회수", "작성일"], style: header_style
+
+  # 데이터
+  @posts.each_with_index do |post, index|
+    sheet.add_row [
+      index + 1,
+      post.title,
+      post.author_name,
+      post.author_email,
+      post.category,
+      post.is_notice? ? "Y" : "N",
+      post.status == "published" ? "게시됨" : "초안",
+      post.view_count,
+      post.created_at
+    ], style: [number_style, cell_style, cell_style, cell_style, cell_style, number_style, cell_style, number_style, date_style]
+  end
+
+  # 열 너비 설정
+  sheet.column_widths 8, 50, 15, 25, 15, 10, 10, 10, 20
+end

@@ -1,0 +1,168 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <%= link_to admin_external_site_path(@external_site), style: "font-size: 13px; color: var(--text-muted-color, #6b7280); text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; display: inline; vertical-align: middle;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <%= @external_site.name %>
+      <% end %>
+    </div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 0;"><%= @external_board.name %></h1>
+    <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">식별자: <code style="background: #f3f4f6; padding: 2px 8px; border-radius: 4px;"><%= @external_board.identifier %></code></p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <%= link_to edit_admin_external_site_external_board_path(@external_site, @external_board), 
+        style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none;" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      설정
+    <% end %>
+    <%= link_to sync_admin_external_site_external_board_path(@external_site, @external_board), 
+        data: { turbo_method: :post, turbo_confirm: "#{@external_board.name} 게시판의 게시글을 동기화하시겠습니까?" },
+        style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);" do %>
+      <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      동기화
+    <% end %>
+  </div>
+</div>
+
+<!-- 정보 카드 -->
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); padding: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 12px; font-weight: 500; color: var(--text-muted-color, #6b7280); margin: 0;">캐시된 게시글</h3>
+      <span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #dbeafe; border-radius: 8px;">
+        <svg style="width: 16px; height: 16px; color: #2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </span>
+    </div>
+    <p style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 8px 0 0 0;"><%= @external_board.cached_post_count %></p>
+  </div>
+  
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); padding: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 12px; font-weight: 500; color: var(--text-muted-color, #6b7280); margin: 0;">마지막 동기화</h3>
+      <span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #d1fae5; border-radius: 8px;">
+        <svg style="width: 16px; height: 16px; color: #059669;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </span>
+    </div>
+    <p style="font-size: 16px; font-weight: 600; color: var(--text-color, #1f2937); margin: 8px 0 0 0;">
+      <% if @external_board.last_synced_at %>
+        <%= time_ago_in_words(@external_board.last_synced_at) %> 전
+      <% else %>
+        -
+      <% end %>
+    </p>
+  </div>
+  
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); padding: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 12px; font-weight: 500; color: var(--text-muted-color, #6b7280); margin: 0;">동기화 간격</h3>
+      <span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #f3e8ff; border-radius: 8px;">
+        <svg style="width: 16px; height: 16px; color: #7c3aed;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </span>
+    </div>
+    <p style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 8px 0 0 0;"><%= @external_board.sync_interval %><span style="font-size: 14px; font-weight: 400; color: var(--text-muted-color, #6b7280);">분</span></p>
+  </div>
+  
+  <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); padding: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 12px; font-weight: 500; color: var(--text-muted-color, #6b7280); margin: 0;">상태</h3>
+      <span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: <%= @external_board.sync_enabled? ? '#d1fae5' : '#f3f4f6' %>; border-radius: 8px;">
+        <svg style="width: 16px; height: 16px; color: <%= @external_board.sync_enabled? ? '#059669' : '#6b7280' %>;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </span>
+    </div>
+    <p style="font-size: 16px; font-weight: 600; margin: 8px 0 0 0; color: <%= @external_board.sync_enabled? ? '#059669' : '#6b7280' %>;">
+      <%= @external_board.sync_enabled? ? '자동 동기화 활성' : '수동 동기화' %>
+    </p>
+  </div>
+</div>
+
+<!-- 게시글 목록 -->
+<div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); overflow: hidden;">
+  <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color, #e5e7eb);">
+    <h2 style="font-size: 16px; font-weight: 600; color: var(--text-color, #1f2937); margin: 0;">게시글 목록</h2>
+    <p style="font-size: 13px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">캐시된 게시글입니다. (원본 서버에서 가져온 데이터)</p>
+  </div>
+  
+  <% if @external_posts.any? %>
+    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+      <colgroup>
+        <col style="width: 80px;">
+        <col style="width: auto;">
+        <col style="width: 100px;">
+        <col style="width: 100px;">
+        <col style="width: 80px;">
+        <col style="width: 130px;">
+      </colgroup>
+      <thead>
+        <tr style="background: #f9fafb;">
+          <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">원격 ID</th>
+          <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">제목</th>
+          <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">작성자</th>
+          <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">카테고리</th>
+          <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">조회수</th>
+          <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">원본 작성일</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @external_posts.each_with_index do |post, index| %>
+          <tr style="border-bottom: 1px solid #f3f4f6; transition: background-color 0.15s;<%= index.even? ? '' : ' background: #fafafa;' %>"
+              onmouseover="this.style.backgroundColor='#f0f9ff'"
+              onmouseout="this.style.backgroundColor='<%= index.even? ? 'white' : '#fafafa' %>'">
+            <td style="padding: 12px 16px; text-align: center;">
+              <code style="font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; color: #6b7280;"><%= post.remote_id %></code>
+            </td>
+            <td style="padding: 12px 16px;">
+              <div style="font-weight: 500; color: var(--text-color, #1f2937); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= truncate(post.title, length: 60) %></div>
+            </td>
+            <td style="padding: 12px 16px; text-align: center; font-size: 13px; color: var(--text-muted-color, #6b7280);"><%= post.author_name || "-" %></td>
+            <td style="padding: 12px 16px; text-align: center; font-size: 13px; color: var(--text-muted-color, #6b7280);"><%= post.category || "-" %></td>
+            <td style="padding: 12px 16px; text-align: center; font-size: 13px; color: var(--text-muted-color, #6b7280);"><%= post.view_count %></td>
+            <td style="padding: 12px 16px; text-align: center; font-size: 13px; color: var(--text-muted-color, #6b7280);">
+              <% if post.remote_created_at %>
+                <%= post.remote_created_at.strftime("%Y-%m-%d %H:%M") %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    
+    <div style="padding: 16px 20px; border-top: 1px solid var(--border-color, #e5e7eb);">
+      <%= paginate @external_posts %>
+    </div>
+  <% else %>
+    <div style="padding: 60px 20px; text-align: center;">
+      <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <svg style="width: 40px; height: 40px; color: #d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600; color: var(--text-color, #1f2937); margin: 0 0 8px 0;">동기화된 게시글이 없습니다</h3>
+      <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 0 0 20px 0;">"동기화" 버튼을 클릭하여 게시글을 가져오세요.</p>
+      <%= link_to sync_admin_external_site_external_board_path(@external_site, @external_board), 
+          data: { turbo_method: :post, turbo_confirm: "#{@external_board.name} 게시판의 게시글을 동기화하시겠습니까?" },
+          style: "display: inline-flex; align-items: center; padding: 10px 20px; font-size: 14px; font-weight: 500; background: #059669; color: white; border-radius: 8px; text-decoration: none;" do %>
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        지금 동기화
+      <% end %>
+    </div>
+  <% end %>
+</div>

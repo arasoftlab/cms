@@ -1,0 +1,187 @@
+<% content_for :page_title, "글쓰기 - #{@board.name}" %>
+
+<% content_for :tinymce do %>
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<style>
+  .quill-wrapper { background: white; border-radius: 12px; overflow: hidden; }
+  .quill-wrapper .ql-toolbar { border: none; border-bottom: 1px solid #e2e8f0; background: #f8fafc; padding: 12px; }
+  .quill-wrapper .ql-container { border: none; font-size: 15px; }
+  .quill-wrapper .ql-editor { min-height: 280px; line-height: 1.7; padding: 20px; }
+  .quill-wrapper .ql-editor.ql-blank::before { color: #94a3b8; font-style: normal; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.wysiwyg-editor').forEach(function(textarea) {
+      textarea.style.display = 'none';
+      
+      const wrapper = document.createElement('div');
+      wrapper.className = 'quill-wrapper';
+      const editorDiv = document.createElement('div');
+      wrapper.appendChild(editorDiv);
+      textarea.parentNode.insertBefore(wrapper, textarea);
+      
+      const quill = new Quill(editorDiv, {
+        theme: 'snow',
+        placeholder: '내용을 입력하세요...',
+        modules: {
+          toolbar: [
+            [{ 'header': [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'align': [] }],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            ['blockquote'],
+            ['link', 'image'],
+            ['clean']
+          ]
+        }
+      });
+      
+      if (textarea.value) {
+        quill.root.innerHTML = textarea.value;
+      }
+      
+      quill.on('text-change', function() {
+        textarea.value = quill.root.innerHTML;
+      });
+      
+      const form = textarea.closest('form');
+      if (form) {
+        form.addEventListener('submit', function() {
+          textarea.value = quill.root.innerHTML;
+        });
+      }
+    });
+  });
+</script>
+<% end %>
+
+<% content_for :breadcrumb do %>
+  <%= link_to "홈", intranet_root_path, style: "color: #3b82f6; text-decoration: none;" %> 
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <%= link_to @board.name, intranet_board_posts_path(@board), style: "color: #3b82f6; text-decoration: none;" %>
+  <span style="margin: 0 8px; color: #cbd5e1;">/</span>
+  <span>글쓰기</span>
+<% end %>
+
+<div class="intranet-card">
+  <div style="padding: 24px 32px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+    <h2 style="font-size: 22px; font-weight: 700; color: white; margin: 0;">새 글 작성</h2>
+    <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 8px 0 0 0;"><%= @board.name %> 게시판에 새 글을 작성합니다.</p>
+  </div>
+  
+  <div style="padding: 32px;">
+    <%= form_with model: @post, url: intranet_create_board_post_path(@board) do |f| %>
+      <% if @post.errors.any? %>
+        <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border: 1px solid #fecaca; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+          <h3 style="font-size: 15px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
+            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            오류가 발생했습니다
+          </h3>
+          <ul style="margin: 0; padding: 0 0 0 20px; color: #b91c1c; font-size: 14px;">
+            <% @post.errors.full_messages.each do |msg| %>
+              <li style="margin-bottom: 4px;"><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div style="margin-bottom: 24px;">
+        <%= f.label :title, "제목", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+        <%= f.text_field :title, style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px; transition: all 0.2s;", placeholder: "제목을 입력하세요", required: true %>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div>
+          <%= f.label :author_name, "작성자", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+          <%= f.text_field :author_name, style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px;", placeholder: "이름", required: true %>
+        </div>
+        <div>
+          <%= f.label :author_email, "이메일", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+          <%= f.email_field :author_email, style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px;", placeholder: "이메일 (선택사항)" %>
+        </div>
+      </div>
+
+      <% if @board.use_category? %>
+        <div style="margin-bottom: 24px;">
+          <%= f.label :category, "카테고리", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+          <%= f.text_field :category, style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px;", placeholder: "카테고리" %>
+        </div>
+      <% end %>
+
+      <% if @board.allow_edit? || @board.allow_delete? %>
+        <div style="margin-bottom: 24px;">
+          <%= f.label :password, "비밀번호", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+          <%= f.password_field :password, style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px;", placeholder: "수정/삭제 시 필요합니다", required: true %>
+          <p style="font-size: 12px; color: #64748b; margin: 8px 0 0 0;">게시글 수정/삭제 시 필요한 비밀번호입니다.</p>
+        </div>
+      <% end %>
+
+      <div style="margin-bottom: 24px;">
+        <%= f.label :content, "내용", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+        <%= f.text_area :content, rows: 15, class: "wysiwyg-editor", style: "width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px;", placeholder: "내용을 입력하세요", required: true %>
+      </div>
+
+      <% if @board.allow_attachments? %>
+        <div style="margin-bottom: 24px;">
+          <%= f.label :attachments, "파일 첨부", style: "display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;" %>
+          <div style="border: 2px dashed #e2e8f0; border-radius: 12px; padding: 40px 20px; text-align: center; background: #f8fafc; transition: all 0.2s; cursor: pointer;"
+               onmouseover="this.style.borderColor='#3b82f6'; this.style.background='#eff6ff';"
+               onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';">
+            <%= f.file_field :attachments, multiple: true, style: "display: none;", id: "file-input", accept: "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" %>
+            <label for="file-input" style="cursor: pointer;">
+              <svg style="width: 48px; height: 48px; color: #94a3b8; margin: 0 auto 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+              <p style="font-size: 15px; color: #475569; margin: 0 0 4px 0;">클릭하여 파일 선택</p>
+              <p style="font-size: 13px; color: #94a3b8; margin: 0;">최대 <%= @board.max_attachments %>개 파일 첨부 가능</p>
+            </label>
+          </div>
+          <div id="file-list" style="margin-top: 16px;"></div>
+        </div>
+
+        <script>
+          document.getElementById('file-input').addEventListener('change', function(e) {
+            const fileList = document.getElementById('file-list');
+            fileList.innerHTML = '';
+            
+            const maxFiles = <%= @board.max_attachments %>;
+            const files = Array.from(e.target.files).slice(0, maxFiles);
+            
+            files.forEach((file, index) => {
+              const div = document.createElement('div');
+              div.style.cssText = 'display: flex; align-items: center; justify-content: space-between; background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 8px;';
+              div.innerHTML = `
+                <div style="display: flex; align-items: center;">
+                  <svg style="width: 20px; height: 20px; color: #3b82f6; margin-right: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  <span style="font-size: 14px; color: #374151;">${file.name}</span>
+                </div>
+                <span style="font-size: 12px; color: #94a3b8;">${(file.size / 1024).toFixed(1)} KB</span>
+              `;
+              fileList.appendChild(div);
+            });
+            
+            if (e.target.files.length > maxFiles) {
+              const warning = document.createElement('p');
+              warning.style.cssText = 'font-size: 13px; color: #f59e0b; margin: 12px 0 0 0;';
+              warning.textContent = `최대 ${maxFiles}개까지만 업로드됩니다.`;
+              fileList.appendChild(warning);
+            }
+          });
+        </script>
+      <% end %>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 24px; border-top: 1px solid #f1f5f9;">
+        <%= link_to intranet_board_posts_path(@board), class: "intranet-btn-secondary" do %>
+          취소
+        <% end %>
+        <%= f.submit "등록", class: "intranet-btn-primary", style: "border: none; cursor: pointer;" %>
+      </div>
+    <% end %>
+  </div>
+</div>

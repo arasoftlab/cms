@@ -1,0 +1,29 @@
+<%= form_with model: [:admin, @role], class: "space-y-6 max-w-xl" do |f| %>
+  <% if @role.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <h3 class="font-bold">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside mt-2">
+        <% @role.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="mb-4">
+      <%= f.label :name, "역할명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", required: true, placeholder: "예: admin, manager, user" %>
+    </div>
+
+    <div>
+      <%= f.label :description, "설명", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :description, rows: 3, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "역할에 대한 설명" %>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_roles_path, class: "px-4 py-2 border border-gray-300 rounded hover:bg-gray-50" %>
+    <%= f.submit @role.new_record? ? "생성" : "저장", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>

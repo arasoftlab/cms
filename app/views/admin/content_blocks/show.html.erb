@@ -1,0 +1,25 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold"><%= @content_block.name %></h1>
+  <div class="flex space-x-2">
+    <%= link_to "편집", edit_admin_content_block_path(@content_block), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <%= link_to "목록", admin_content_blocks_path, class: "border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-50" %>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+  <dl class="grid grid-cols-2 gap-4 mb-6">
+    <div>
+      <dt class="text-sm text-gray-500">식별자</dt>
+      <dd class="font-mono"><%= @content_block.identifier %></dd>
+    </div>
+    <div>
+      <dt class="text-sm text-gray-500">타입</dt>
+      <dd><span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800"><%= @content_block.block_type %></span></dd>
+    </div>
+  </dl>
+  
+  <h3 class="font-semibold mb-2">내용 미리보기</h3>
+  <div class="border rounded p-4 prose max-w-none">
+    <%= raw @content_block.content %>
+  </div>
+</div>

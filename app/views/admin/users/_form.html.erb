@@ -1,0 +1,101 @@
+<%= form_with model: [:admin, @user], class: "space-y-6" do |f| %>
+  <% if @user.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <h3 class="font-bold">오류가 발생했습니다:</h3>
+      <ul class="list-disc list-inside mt-2">
+        <% @user.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">기본 정보</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <%= f.label :name, "이름", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :name, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", required: true %>
+          </div>
+
+          <div>
+            <%= f.label :email, "이메일", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.email_field :email, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", required: true %>
+          </div>
+
+          <div>
+            <%= f.label :phone, "전화번호", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :phone, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          </div>
+
+          <div>
+            <%= f.label :department, "부서", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :department, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          </div>
+
+          <div>
+            <%= f.label :position, "직책", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :position, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">비밀번호</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <%= f.label :password, "비밀번호", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.password_field :password, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", autocomplete: "new-password" %>
+            <% if @user.persisted? %>
+              <p class="text-xs text-gray-500 mt-1">변경하지 않으려면 비워두세요.</p>
+            <% end %>
+          </div>
+
+          <div>
+            <%= f.label :password_confirmation, "비밀번호 확인", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.password_field :password_confirmation, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", autocomplete: "new-password" %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold mb-4">상태 및 역할</h2>
+        
+        <div class="mb-4">
+          <%= f.label :active, class: "flex items-center cursor-pointer" do %>
+            <%= f.check_box :active, class: "rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2" %>
+            <span class="text-sm font-medium text-gray-700">활성 사용자</span>
+          <% end %>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">역할</label>
+          <div class="space-y-2">
+            <% @roles.each do |role| %>
+              <label class="flex items-center cursor-pointer">
+                <input type="checkbox" name="role_ids[]" value="<%= role.id %>" 
+                       <%= 'checked' if @user.roles.include?(role) %>
+                       class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500 mr-2">
+                <span class="text-sm"><%= role.name %></span>
+                <% if role.description.present? %>
+                  <span class="text-xs text-gray-400 ml-2">(<%= role.description %>)</span>
+                <% end %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_users_path, class: "px-4 py-2 border border-gray-300 rounded hover:bg-gray-50" %>
+    <%= f.submit @user.new_record? ? "생성" : "저장", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>

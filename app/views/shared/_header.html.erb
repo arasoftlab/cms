@@ -1,0 +1,118 @@
+<%# 공통 헤더 %>
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <style>
+    .header-logo img {
+      max-height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+    }
+    .header-logo a {
+      display: flex;
+      align-items: center;
+    }
+  </style>
+  <div class="container mx-auto px-4">
+    <nav class="flex items-center justify-between h-16">
+      <%# 로고/사이트명 - 헤더 컨텐츠 블록이 있으면 사용 %>
+      <% header_block = ContentBlock.find_by_identifier("header_logo") %>
+      <% if header_block %>
+        <div class="header-logo flex-shrink-0">
+          <%= raw header_block.content %>
+        </div>
+      <% else %>
+        <%= link_to root_path, class: "text-xl font-bold text-gray-900" do %>
+          CMS
+        <% end %>
+      <% end %>
+
+      <%# 메인 메뉴 %>
+      <% main_menu = Menu.find_by_identifier("main_menu") %>
+      <% if main_menu %>
+        <ul class="hidden md:flex items-center space-x-6">
+          <% main_menu.menu_items.root_items.select(&:visible?).each do |item| %>
+            <li class="relative group">
+              <%= link_to item.title, item.link_url, 
+                  target: item.target.presence,
+                  class: "text-gray-600 hover:text-gray-900 py-2" %>
+              <% visible_children = item.children.order(:position).select(&:visible?) %>
+              <% if visible_children.any? %>
+                <ul class="absolute left-0 top-full hidden group-hover:block bg-white shadow-lg rounded-lg py-2 min-w-48 z-50">
+                  <% visible_children.each do |child| %>
+                    <li>
+                      <%= link_to child.title, child.link_url,
+                          target: child.target.presence,
+                          class: "block px-4 py-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900" %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+
+        <%# 모바일 메뉴 버튼 %>
+        <button type="button" id="mobile-menu-button" class="md:hidden p-2 text-gray-600 hover:text-gray-900">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      <% end %>
+
+      <%# 우측 메뉴 %>
+      <div class="hidden md:flex items-center space-x-4">
+        <% if admin_signed_in? %>
+          <%= link_to "관리자", admin_root_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+        <% end %>
+      </div>
+    </nav>
+
+    <%# 모바일 메뉴 %>
+    <% if main_menu %>
+      <div id="mobile-menu" class="hidden md:hidden pb-4">
+        <ul class="space-y-2">
+          <% main_menu.menu_items.root_items.select(&:visible?).each do |item| %>
+            <li>
+              <%= link_to item.title, item.link_url, 
+                  target: item.target.presence,
+                  class: "block py-2 text-gray-600 hover:text-gray-900" %>
+              <% visible_children = item.children.order(:position).select(&:visible?) %>
+              <% if visible_children.any? %>
+                <ul class="pl-4 space-y-1">
+                  <% visible_children.each do |child| %>
+                    <li>
+                      <%= link_to child.title, child.link_url,
+                          target: child.target.presence,
+                          class: "block py-1 text-gray-500 hover:text-gray-900 text-sm" %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if admin_signed_in? %>
+          <div class="pt-4 border-t mt-4">
+            <%= link_to "관리자", admin_root_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</header>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (mobileMenuButton && mobileMenu) {
+      mobileMenuButton.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  });
+</script>

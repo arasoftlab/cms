@@ -1,0 +1,100 @@
+<%= form_with model: [:admin, @menu, @menu_item], class: "space-y-6" do |f| %>
+  <% if @menu_item.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded">
+      <ul class="list-disc list-inside">
+        <% @menu_item.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="mb-4">
+      <%= f.label :title, "제목", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :title, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+
+    <!-- 링크 유형 선택 -->
+    <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+      <p class="text-sm font-medium text-gray-700 mb-3">링크 대상 (하나만 선택)</p>
+      
+      <div class="space-y-4">
+        <div>
+          <%= f.label :page_id, "페이지 연결", class: "block text-sm font-medium text-gray-600 mb-1" %>
+          <%= f.collection_select :page_id, @pages, :id, :title, { include_blank: "-- 페이지 선택 --" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", id: "menu_item_page_id" %>
+        </div>
+
+        <div class="text-center text-gray-400 text-sm">또는</div>
+
+        <div>
+          <%= f.label :board_id, "게시판 연결", class: "block text-sm font-medium text-gray-600 mb-1" %>
+          <%= f.collection_select :board_id, @boards, :id, :name, { include_blank: "-- 게시판 선택 --" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", id: "menu_item_board_id" %>
+        </div>
+
+        <div class="text-center text-gray-400 text-sm">또는</div>
+
+        <div>
+          <%= f.label :url, "외부 URL", class: "block text-sm font-medium text-gray-600 mb-1" %>
+          <%= f.text_field :url, placeholder: "https://example.com 또는 /custom-path", class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", id: "menu_item_url" %>
+        </div>
+      </div>
+      
+      <p class="text-xs text-gray-500 mt-3">* 페이지, 게시판, URL 중 하나만 선택해주세요. 여러 개 선택 시 페이지 > 게시판 > URL 순으로 우선됩니다.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <%= f.label :parent_id, "상위 항목", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.collection_select :parent_id, @parent_items, :id, :title, { include_blank: "없음 (최상위)" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= f.label :position, "순서", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.number_field :position, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= f.label :target, "열기 방식", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.select :target, [["같은 창", ""], ["새 창", "_blank"]], {}, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "취소", admin_menu_path(@menu), class: "px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50" %>
+    <%= f.submit @menu_item.new_record? ? "항목 추가" : "항목 수정", class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer" %>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const pageSelect = document.getElementById('menu_item_page_id');
+  const boardSelect = document.getElementById('menu_item_board_id');
+  const urlInput = document.getElementById('menu_item_url');
+
+  // 페이지 선택 시 다른 필드 초기화
+  pageSelect.addEventListener('change', function() {
+    if (this.value) {
+      boardSelect.value = '';
+      urlInput.value = '';
+    }
+  });
+
+  // 게시판 선택 시 다른 필드 초기화
+  boardSelect.addEventListener('change', function() {
+    if (this.value) {
+      pageSelect.value = '';
+      urlInput.value = '';
+    }
+  });
+
+  // URL 입력 시 다른 필드 초기화
+  urlInput.addEventListener('input', function() {
+    if (this.value) {
+      pageSelect.value = '';
+      boardSelect.value = '';
+    }
+  });
+});
+</script>

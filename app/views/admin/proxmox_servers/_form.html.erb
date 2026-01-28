@@ -1,0 +1,150 @@
+<%= form_with model: [:admin, @proxmox_server], style: "display: flex; flex-direction: column; gap: 24px;" do |f| %>
+  <% if @proxmox_server.errors.any? %>
+    <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border: 1px solid #fecaca; border-radius: 12px; padding: 16px 20px;">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <svg style="width: 20px; height: 20px; color: #dc2626; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <h3 style="font-size: 14px; font-weight: 600; color: #dc2626; margin: 0 0 8px 0;">오류가 발생했습니다:</h3>
+          <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #b91c1c;">
+            <% @proxmox_server.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- 기본 정보 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #f97316;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+        </svg>
+        서버 정보
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+        <div style="grid-column: span 2;">
+          <%= f.label :name, "서버명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :name, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: 메인 Proxmox 서버", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :host, "호스트 (IP 또는 도메인)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :host, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: 192.168.1.100", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :port, "포트", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :port, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 1, max: 65535 %>
+          <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">기본값: 8006</p>
+        </div>
+
+        <div>
+          <%= f.label :position, "순서", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.number_field :position, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", min: 0 %>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 20px; padding-top: 28px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <%= f.check_box :active, style: "width: 18px; height: 18px; accent-color: #6366f1;" %>
+            <span style="font-size: 14px; color: #374151;">활성화</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <%= f.check_box :verify_ssl, style: "width: 18px; height: 18px; accent-color: #6366f1;" %>
+            <span style="font-size: 14px; color: #374151;">SSL 인증서 검증</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인증 정보 -->
+  <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
+      <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 20px; height: 20px; color: #f97316;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+        인증 정보
+      </h2>
+    </div>
+    <div style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+        <div>
+          <%= f.label :username, "사용자명", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.text_field :username, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: root", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :realm, "인증 영역 (Realm)", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+          <%= f.select :realm, [['PAM (Linux)', 'pam'], ['PVE (Proxmox)', 'pve'], ['LDAP', 'ldap'], ['AD (Active Directory)', 'ad']], {}, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: white;" %>
+        </div>
+
+        <div style="grid-column: span 2;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 16px;">
+            <%= f.check_box :use_api_token, id: "use_api_token", style: "width: 18px; height: 18px; accent-color: #6366f1;", onchange: "toggleAuthMethod()" %>
+            <span style="font-size: 14px; color: #374151; font-weight: 500;">API Token 사용 (권장)</span>
+          </label>
+        </div>
+
+        <!-- 비밀번호 인증 -->
+        <div id="password-auth" style="grid-column: span 2; display: grid; grid-template-columns: 1fr; gap: 16px;">
+          <div>
+            <%= f.label :password, "비밀번호", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+            <%= f.password_field :password, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: @proxmox_server.persisted? ? "변경하려면 입력" : "비밀번호 입력" %>
+            <% if @proxmox_server.persisted? %>
+              <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">비워두면 기존 비밀번호가 유지됩니다.</p>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- API Token 인증 -->
+        <div id="token-auth" style="grid-column: span 2; display: none;">
+          <div style="background: #eff6ff; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+            <p style="font-size: 13px; color: #1e40af; margin: 0;">
+              API Token은 Proxmox 웹 UI에서 생성할 수 있습니다: Datacenter → Permissions → API Tokens
+            </p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <%= f.label :api_token_id, "Token ID", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.text_field :api_token_id, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: "예: monitoring" %>
+            </div>
+            <div>
+              <%= f.label :api_token_secret, "Token Secret", style: "display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px;" %>
+              <%= f.password_field :api_token_secret, style: "width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;", placeholder: @proxmox_server.persisted? ? "변경하려면 입력" : "Secret 입력" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 버튼 -->
+  <div style="display: flex; justify-content: flex-end; gap: 12px;">
+    <%= link_to "취소", admin_proxmox_servers_path, style: "display: inline-flex; align-items: center; padding: 10px 20px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 500; color: #64748b; text-decoration: none; background: white;" %>
+    <%= f.submit @proxmox_server.new_record? ? "등록" : "저장", style: "display: inline-flex; align-items: center; padding: 10px 24px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;" %>
+  </div>
+<% end %>
+
+<script>
+  function toggleAuthMethod() {
+    const useApiToken = document.getElementById('use_api_token').checked;
+    document.getElementById('password-auth').style.display = useApiToken ? 'none' : 'grid';
+    document.getElementById('token-auth').style.display = useApiToken ? 'block' : 'none';
+  }
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleAuthMethod();
+  });
+  
+  document.addEventListener('turbo:load', function() {
+    toggleAuthMethod();
+  });
+</script>

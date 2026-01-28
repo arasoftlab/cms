@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS Admin</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <% @admin_style = AdminStyle.current rescue nil %>
+    <style>
+      :root {
+        --primary-color: <%= @admin_style&.primary_color || '#3b82f6' %>;
+        --secondary-color: <%= @admin_style&.secondary_color || '#6b7280' %>;
+        --accent-color: <%= @admin_style&.accent_color || '#059669' %>;
+        --danger-color: <%= @admin_style&.danger_color || '#dc2626' %>;
+        --warning-color: <%= @admin_style&.warning_color || '#f59e0b' %>;
+        --background-color: <%= @admin_style&.background_color || '#f9fafb' %>;
+        --card-background: <%= @admin_style&.card_background || '#ffffff' %>;
+        --text-color: <%= @admin_style&.text_color || '#1f2937' %>;
+        --text-muted-color: <%= @admin_style&.text_muted_color || '#6b7280' %>;
+        --border-color: <%= @admin_style&.border_color || '#e5e7eb' %>;
+        --border-radius: <%= @admin_style&.border_radius || '8px' %>;
+        --shadow: <%= @admin_style&.shadow_css || '0 1px 3px rgba(0,0,0,0.1)' %>;
+        --header-gradient-start: <%= @admin_style&.header_gradient_start || '#667eea' %>;
+        --header-gradient-end: <%= @admin_style&.header_gradient_end || '#764ba2' %>;
+      }
+      
+      /* 스타일 적용된 공통 클래스 */
+      .admin-card {
+        background: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+      }
+      .admin-header {
+        background: linear-gradient(135deg, var(--header-gradient-start) 0%, var(--header-gradient-end) 100%);
+      }
+      .admin-btn-primary {
+        background: var(--primary-color);
+        color: white;
+        border-radius: var(--border-radius);
+      }
+      .admin-btn-primary:hover {
+        filter: brightness(0.9);
+      }
+      .admin-btn-secondary {
+        background: var(--secondary-color);
+        color: white;
+        border-radius: var(--border-radius);
+      }
+      .admin-btn-accent {
+        background: var(--accent-color);
+        color: white;
+        border-radius: var(--border-radius);
+      }
+      .admin-btn-danger {
+        background: var(--danger-color);
+        color: white;
+        border-radius: var(--border-radius);
+      }
+      .admin-text {
+        color: var(--text-color);
+      }
+      .admin-text-muted {
+        color: var(--text-muted-color);
+      }
+      .admin-border {
+        border-color: var(--border-color);
+      }
+    </style>
+    
+    <!-- Quill WYSIWYG Editor (무료, MIT 라이선스) -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <style>
+      .quill-wrapper { background: white; }
+      .quill-wrapper .ql-toolbar { border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; background: #f9fafb; }
+      .quill-wrapper .ql-container { border-bottom-left-radius: 0.375rem; border-bottom-right-radius: 0.375rem; font-size: 14px; }
+      .quill-wrapper .ql-editor { min-height: 300px; line-height: 1.6; }
+      .quill-wrapper .ql-editor p { margin-bottom: 1em; }
+      .quill-wrapper .ql-editor img { max-width: 100%; height: auto; }
+      .ql-snow .ql-picker.ql-header .ql-picker-label::before, .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: '본문'; }
+      .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before, .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before { content: '제목 1'; }
+      .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before, .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: '제목 2'; }
+      .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before, .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: '제목 3'; }
+      
+      /* 미디어 라이브러리 버튼 */
+      .ql-media-library { 
+        width: auto !important; 
+        padding: 3px 10px !important; 
+        font-size: 12px !important; 
+        background: #3b82f6 !important;
+        color: white !important;
+        border-radius: 4px !important;
+        cursor: pointer !important;
+      }
+      .ql-media-library:hover { background: #2563eb !important; }
+      .ql-media-library::after { content: '미디어'; }
+      
+      /* 미디어 라이브러리 모달 */
+      .media-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.5); }
+      .media-modal.active { display: flex; align-items: center; justify-content: center; }
+      .media-modal-content { background: white; border-radius: 12px; width: 90%; max-width: 900px; max-height: 80vh; display: flex; flex-direction: column; }
+      .media-modal-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+      .media-modal-body { flex: 1; overflow-y: auto; padding: 20px; }
+      .media-modal-footer { padding: 16px 20px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+      .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+      .media-item { border: 2px solid #e5e7eb; border-radius: 8px; padding: 8px; cursor: pointer; transition: all 0.2s; }
+      .media-item:hover { border-color: #3b82f6; }
+      .media-item.selected { border-color: #3b82f6; background: #eff6ff; }
+      .media-item img { width: 100%; height: 100px; object-fit: contain; border-radius: 4px; background: #f3f4f6; }
+      .media-item p { font-size: 11px; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6b7280; }
+      .media-upload-area { border: 2px dashed #d1d5db; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 16px; }
+      .media-upload-area:hover { border-color: #3b82f6; background: #f9fafb; }
+    </style>
+    <script>
+      let currentQuillEditor = null;
+      let selectedMediaUrl = null;
+      
+      function openMediaLibrary(quill) {
+        currentQuillEditor = quill;
+        selectedMediaUrl = null;
+        
+        const modal = document.getElementById('media-library-modal');
+        if (!modal) {
+          createMediaModal();
+        }
+        
+        document.getElementById('media-library-modal').classList.add('active');
+        loadMediaFiles();
+      }
+      
+      function closeMediaLibrary() {
+        document.getElementById('media-library-modal').classList.remove('active');
+        currentQuillEditor = null;
+        selectedMediaUrl = null;
+      }
+      
+      function createMediaModal() {
+        const modal = document.createElement('div');
+        modal.id = 'media-library-modal';
+        modal.className = 'media-modal';
+        modal.innerHTML = `
+          <div class="media-modal-content">
+            <div class="media-modal-header">
+              <h3 style="font-size: 18px; font-weight: 600;">미디어 라이브러리</h3>
+              <button onclick="closeMediaLibrary()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+            </div>
+            <div class="media-modal-body">
+              <div class="media-upload-area">
+                <input type="file" id="media-upload-input" accept="image/*" style="display: none;">
+                <label for="media-upload-input" style="cursor: pointer;">
+                  <svg style="width: 40px; height: 40px; margin: 0 auto 8px; color: #9ca3af;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                  </svg>
+                  <p style="color: #4b5563;">클릭하여 새 이미지 업로드</p>
+                </label>
+              </div>
+              <div id="media-grid" class="media-grid">
+                <p style="text-align: center; color: #9ca3af; grid-column: 1/-1;">로딩 중...</p>
+              </div>
+            </div>
+            <div class="media-modal-footer">
+              <p id="selected-media-info" style="font-size: 13px; color: #6b7280;">이미지를 선택하세요</p>
+              <div>
+                <button onclick="closeMediaLibrary()" style="padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 6px; background: white; cursor: pointer; margin-right: 8px;">취소</button>
+                <button onclick="insertSelectedMedia()" id="insert-media-btn" style="padding: 8px 16px; border: none; border-radius: 6px; background: #3b82f6; color: white; cursor: pointer;" disabled>삽입</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        
+        // 모달 외부 클릭 시 닫기
+        modal.addEventListener('click', function(e) {
+          if (e.target === modal) closeMediaLibrary();
+        });
+        
+        // 업로드 핸들러
+        document.getElementById('media-upload-input').addEventListener('change', function(e) {
+          const file = e.target.files[0];
+          if (file) {
+            uploadMediaFile(file);
+          }
+        });
+      }
+      
+      function loadMediaFiles() {
+        fetch('/admin/media_files/library')
+          .then(response => response.json())
+          .then(data => {
+            const grid = document.getElementById('media-grid');
+            if (data.files.length === 0) {
+              grid.innerHTML = '<p style="text-align: center; color: #9ca3af; grid-column: 1/-1;">업로드된 이미지가 없습니다.</p>';
+              return;
+            }
+            
+            grid.innerHTML = data.files.filter(f => f.is_image).map(file => `
+              <div class="media-item" data-url="${file.url}" data-name="${file.name}" onclick="selectMedia(this)">
+                <img src="${file.thumbnail || file.url}" alt="${file.alt_text || file.name}">
+                <p>${file.name}</p>
+              </div>
+            `).join('');
+          })
+          .catch(error => {
+            console.error('Failed to load media:', error);
+            document.getElementById('media-grid').innerHTML = '<p style="text-align: center; color: #ef4444; grid-column: 1/-1;">미디어를 불러오는데 실패했습니다.</p>';
+          });
+      }
+      
+      function selectMedia(element) {
+        document.querySelectorAll('.media-item').forEach(item => item.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedMediaUrl = element.dataset.url;
+        document.getElementById('selected-media-info').textContent = '선택됨: ' + element.dataset.name;
+        document.getElementById('insert-media-btn').disabled = false;
+      }
+      
+      function insertSelectedMedia() {
+        if (currentQuillEditor && selectedMediaUrl) {
+          const range = currentQuillEditor.getSelection(true);
+          currentQuillEditor.insertEmbed(range.index, 'image', selectedMediaUrl);
+          closeMediaLibrary();
+        }
+      }
+      
+      function uploadMediaFile(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('authenticity_token', document.querySelector('meta[name="csrf-token"]').content);
+        
+        document.getElementById('media-grid').innerHTML = '<p style="text-align: center; color: #3b82f6; grid-column: 1/-1;">업로드 중...</p>';
+        
+        fetch('/admin/media_files/upload_tinymce', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.location) {
+            loadMediaFiles();
+          }
+        })
+        .catch(error => {
+          console.error('Upload failed:', error);
+          alert('업로드에 실패했습니다.');
+          loadMediaFiles();
+        });
+      }
+      
+      function initQuillEditors() {
+        document.querySelectorAll('.wysiwyg-editor').forEach(function(textarea) {
+          if (textarea.dataset.quillInitialized) return;
+          
+          textarea.style.display = 'none';
+          
+          const wrapper = document.createElement('div');
+          wrapper.className = 'quill-wrapper';
+          const editorDiv = document.createElement('div');
+          editorDiv.style.height = '350px';
+          wrapper.appendChild(editorDiv);
+          textarea.parentNode.insertBefore(wrapper, textarea);
+          
+          // Quill 에디터 초기화
+          const quill = new Quill(editorDiv, {
+            theme: 'snow',
+            placeholder: '내용을 입력하세요...',
+            modules: {
+              toolbar: [
+                [{ 'header': [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'color': [] }, { 'background': [] }],
+                [{ 'align': [] }],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                [{ 'indent': '-1'}, { 'indent': '+1' }],
+                ['blockquote', 'code-block'],
+                ['link', 'image', 'video'],
+                ['clean']
+              ]
+            }
+          });
+          
+          // 이미지 버튼 핸들러 커스터마이징
+          const toolbar = quill.getModule('toolbar');
+          toolbar.addHandler('image', function() {
+            const input = document.createElement('input');
+            input.setAttribute('type', 'file');
+            input.setAttribute('accept', 'image/*');
+            input.click();
+            
+            input.onchange = function() {
+              const file = input.files[0];
+              if (file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('authenticity_token', document.querySelector('meta[name="csrf-token"]').content);
+                
+                fetch('/admin/media_files/upload_tinymce', {
+                  method: 'POST',
+                  body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                  if (data.location) {
+                    const range = quill.getSelection(true);
+                    quill.insertEmbed(range.index, 'image', data.location);
+                  }
+                })
+                .catch(error => {
+                  console.error('Upload failed:', error);
+                  alert('이미지 업로드에 실패했습니다.');
+                });
+              }
+            };
+          });
+          
+          // 미디어 라이브러리 버튼 추가
+          const toolbarContainer = wrapper.querySelector('.ql-toolbar');
+          if (toolbarContainer) {
+            const mediaBtn = document.createElement('button');
+            mediaBtn.type = 'button';
+            mediaBtn.className = 'ql-media-library';
+            mediaBtn.title = '미디어 라이브러리';
+            mediaBtn.onclick = function(e) {
+              e.preventDefault();
+              openMediaLibrary(quill);
+            };
+            
+            // 툴바 마지막에 추가
+            const btnGroup = document.createElement('span');
+            btnGroup.className = 'ql-formats';
+            btnGroup.appendChild(mediaBtn);
+            toolbarContainer.appendChild(btnGroup);
+          }
+          
+          if (textarea.value) {
+            quill.root.innerHTML = textarea.value;
+          }
+          
+          quill.on('text-change', function() {
+            textarea.value = quill.root.innerHTML;
+          });
+          
+          const form = textarea.closest('form');
+          if (form) {
+            form.addEventListener('submit', function() {
+              textarea.value = quill.root.innerHTML;
+            });
+          }
+          
+          textarea.dataset.quillInitialized = 'true';
+        });
+      }
+      
+      document.addEventListener('DOMContentLoaded', initQuillEditors);
+      document.addEventListener('turbo:load', initQuillEditors);
+      document.addEventListener('turbo:render', initQuillEditors);
+    </script>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen">
+    <div class="flex h-screen">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-gray-900 text-white flex-shrink-0">
+        <div class="p-4 border-b border-gray-800">
+          <h1 class="text-xl font-bold">CMS Admin</h1>
+        </div>
+        <nav class="p-4">
+          <ul class="space-y-1">
+            <% if AdminMenu.any? %>
+              <%# 동적 메뉴 (DB에서 로드) %>
+              <% AdminMenu.active_tree.each do |menu| %>
+                <% if menu.menu_type == 'header' %>
+                  <li class="pt-4 mt-4 border-t border-gray-700 first:pt-0 first:mt-0 first:border-0">
+                    <span class="px-4 text-xs text-gray-500 uppercase"><%= menu.name %></span>
+                  </li>
+                  <% menu.children.active.ordered.each do |child| %>
+                    <li>
+                      <%= render_admin_menu_item(child) %>
+                    </li>
+                  <% end %>
+                <% elsif menu.menu_type == 'divider' %>
+                  <li class="pt-4 mt-4 border-t border-gray-700"></li>
+                <% elsif menu.parent_id.nil? %>
+                  <li>
+                    <%= render_admin_menu_item(menu) %>
+                  </li>
+                <% end %>
+              <% end %>
+            <% else %>
+              <%# 기본 메뉴 (하드코딩) %>
+              <li>
+                <%= link_to admin_root_path, class: "flex items-center px-4 py-2 rounded hover:bg-gray-800 #{request.path == admin_root_path ? 'bg-gray-800' : ''}" do %>
+                  <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                  </svg>
+                  대시보드
+                <% end %>
+              </li>
+              <li>
+                <%= link_to admin_pages_path, class: "flex items-center px-4 py-2 rounded hover:bg-gray-800 #{request.path.start_with?(admin_pages_path) ? 'bg-gray-800' : ''}" do %>
+                  <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  페이지 관리
+                <% end %>
+              </li>
+              <li>
+                <%= link_to admin_boards_path, class: "flex items-center px-4 py-2 rounded hover:bg-gray-800 #{request.path.start_with?(admin_boards_path) ? 'bg-gray-800' : ''}" do %>
+                  <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                  </svg>
+                  게시판 관리
+                <% end %>
+              </li>
+              <li>
+                <%= link_to admin_menus_path, class: "flex items-center px-4 py-2 rounded hover:bg-gray-800 #{request.path.start_with?(admin_menus_path) ? 'bg-gray-800' : ''}" do %>
+                  <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                  </svg>
+                  메뉴 관리
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </nav>
+        <div class="absolute bottom-0 w-64 p-4 border-t border-gray-800">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-400"><%= current_admin.name %></span>
+            <%= link_to "로그아웃", destroy_admin_session_path, data: { turbo_method: :delete }, class: "text-sm text-red-400 hover:text-red-300" %>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="flex-1 overflow-y-auto">
+        <div class="p-8">
+          <% if notice %>
+            <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+              <%= notice %>
+            </div>
+          <% end %>
+          <% if alert %>
+            <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+              <%= alert %>
+            </div>
+          <% end %>
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+    <%= yield :modal %>
+  </body>
+</html>

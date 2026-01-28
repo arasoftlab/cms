@@ -1,0 +1,30 @@
+<% if @content_blocks["hero_banner"] %>
+  <section class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
+    <div class="container mx-auto px-4">
+      <%= raw @content_blocks["hero_banner"].content %>
+    </div>
+  </section>
+<% else %>
+  <section class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
+    <div class="container mx-auto px-4 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">환영합니다</h1>
+      <p class="text-xl opacity-90">Ruby on Rails CMS에 오신 것을 환영합니다.</p>
+    </div>
+  </section>
+<% end %>
+
+<main class="container mx-auto px-4 py-12">
+  <% if @page %>
+    <div class="prose max-w-none">
+      <%= raw @page.content %>
+    </div>
+  <% else %>
+    <div class="text-center py-12">
+      <h2 class="text-2xl font-semibold mb-4">시작하기</h2>
+      <p class="text-gray-600 mb-6">
+        관리자 페이지에서 컨텐츠를 관리하세요.
+      </p>
+      <%= link_to "관리자 로그인", new_admin_session_path, class: "inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700" %>
+    </div>
+  <% end %>
+</main>

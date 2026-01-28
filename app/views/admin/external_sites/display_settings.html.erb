@@ -1,0 +1,157 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-color, #1f2937); margin: 0;">외부 게시판 표시 설정</h1>
+    <p style="font-size: 14px; color: var(--text-muted-color, #6b7280); margin: 4px 0 0 0;">사이트에 표시할 외부 게시판을 선택하고 설정합니다.</p>
+  </div>
+  <%= link_to admin_external_sites_path, 
+      style: "display: inline-flex; align-items: center; padding: 10px 18px; font-size: 14px; font-weight: 500; background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none;" do %>
+    <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+    </svg>
+    목록으로
+  <% end %>
+</div>
+
+<% if @external_boards.empty? %>
+  <div style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 40px; text-align: center;">
+    <div style="width: 60px; height: 60px; margin: 0 auto 16px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <svg style="width: 32px; height: 32px; color: #f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+    <h3 style="font-size: 18px; font-weight: 600; color: #92400e; margin: 0 0 8px 0;">등록된 외부 게시판이 없습니다</h3>
+    <p style="font-size: 14px; color: #b45309; margin: 0;">먼저 외부 사이트를 등록하고 게시판을 가져오세요.</p>
+  </div>
+<% else %>
+  <%= form_with url: update_display_settings_admin_external_sites_path, method: :patch, local: true do %>
+    <!-- 대시보드 표시 게시판 -->
+    <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 16px 20px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+        <h2 style="font-size: 16px; font-weight: 600; color: white; margin: 0;">대시보드 표시 게시판</h2>
+        <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">인트라넷 대시보드에 표시할 게시판을 선택하세요.</p>
+      </div>
+      <div style="padding: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+          <% @external_boards.each do |board| %>
+            <div style="border: 1px solid <%= board.show_on_dashboard? ? '#93c5fd' : '#e5e7eb' %>; border-radius: 10px; padding: 16px; background: <%= board.show_on_dashboard? ? '#eff6ff' : 'white' %>; transition: all 0.2s;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+                <div style="display: flex; align-items: center;">
+                  <input type="checkbox" 
+                         name="boards[<%= board.id %>][show_on_dashboard]" 
+                         value="1" 
+                         <%= 'checked' if board.show_on_dashboard? %>
+                         style="width: 18px; height: 18px; margin-right: 12px; cursor: pointer;">
+                  <div>
+                    <p style="font-weight: 500; color: var(--text-color, #1f2937); margin: 0;"><%= board.name %></p>
+                    <p style="font-size: 12px; color: var(--text-muted-color, #6b7280); margin: 2px 0 0 0;"><%= board.external_site.name %></p>
+                  </div>
+                </div>
+                <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 500; border-radius: 20px; background: <%= board.active? ? '#d1fae5' : '#f3f4f6' %>; color: <%= board.active? ? '#059669' : '#6b7280' %>;">
+                  <%= board.active? ? '활성' : '비활성' %>
+                </span>
+              </div>
+              <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+                <span style="font-size: 12px; color: var(--text-muted-color, #6b7280);">
+                  게시글 수: <strong style="color: var(--primary-color, #3b82f6);"><%= board.cached_post_count || 0 %></strong>개
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 표시 위치별 게시판 -->
+    <div style="background: var(--card-background, white); border-radius: var(--border-radius, 12px); box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,0.1)); margin-bottom: 24px; overflow: hidden;">
+      <div style="padding: 16px 20px; background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+        <h2 style="font-size: 16px; font-weight: 600; color: white; margin: 0;">위치별 표시 설정</h2>
+        <p style="font-size: 13px; color: rgba(255,255,255,0.8); margin: 4px 0 0 0;">각 게시판의 표시 위치와 순서를 설정하세요.</p>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 800px;">
+          <colgroup>
+            <col style="width: 60px;">
+            <col style="width: 20%;">
+            <col style="width: 15%;">
+            <col style="width: auto;">
+            <col style="width: 120px;">
+            <col style="width: 80px;">
+            <col style="width: 100px;">
+          </colgroup>
+          <thead>
+            <tr style="background: #f9fafb;">
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">표시</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">게시판</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">사이트</th>
+              <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">표시 제목</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">위치</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">순서</th>
+              <th style="padding: 12px 16px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted-color, #6b7280); text-transform: uppercase; border-bottom: 1px solid var(--border-color, #e5e7eb);">최대 게시글</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @external_boards.each_with_index do |board, index| %>
+              <tr style="border-bottom: 1px solid #f3f4f6; transition: background-color 0.15s;<%= board.display_enabled? ? ' background: #eff6ff;' : (index.even? ? '' : ' background: #fafafa;') %>"
+                  onmouseover="this.style.backgroundColor='#f0f9ff'"
+                  onmouseout="this.style.backgroundColor='<%= board.display_enabled? ? '#eff6ff' : (index.even? ? 'white' : '#fafafa') %>'">
+                <td style="padding: 12px 16px; text-align: center;">
+                  <input type="checkbox" 
+                         name="boards[<%= board.id %>][display_enabled]" 
+                         value="1" 
+                         <%= 'checked' if board.display_enabled? %>
+                         style="width: 18px; height: 18px; cursor: pointer;">
+                </td>
+                <td style="padding: 12px 16px;">
+                  <div style="font-weight: 500; color: var(--text-color, #1f2937);"><%= board.name %></div>
+                  <code style="font-size: 11px; color: var(--text-muted-color, #6b7280);"><%= board.identifier %></code>
+                </td>
+                <td style="padding: 12px 16px; font-size: 13px; color: var(--text-muted-color, #6b7280);">
+                  <%= board.external_site.name %>
+                </td>
+                <td style="padding: 12px 16px;">
+                  <input type="text" 
+                         name="boards[<%= board.id %>][custom_title]" 
+                         value="<%= board.custom_title %>"
+                         placeholder="<%= board.name %>"
+                         style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none;">
+                </td>
+                <td style="padding: 12px 16px;">
+                  <select name="boards[<%= board.id %>][display_location]" 
+                          style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none;">
+                    <option value="intranet" <%= 'selected' if board.display_location == 'intranet' %>>인트라넷</option>
+                    <option value="main" <%= 'selected' if board.display_location == 'main' %>>메인 페이지</option>
+                    <option value="sidebar" <%= 'selected' if board.display_location == 'sidebar' %>>사이드바</option>
+                  </select>
+                </td>
+                <td style="padding: 12px 16px;">
+                  <input type="number" 
+                         name="boards[<%= board.id %>][display_order]" 
+                         value="<%= board.display_order %>"
+                         min="0"
+                         style="width: 60px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; text-align: center; outline: none;">
+                </td>
+                <td style="padding: 12px 16px;">
+                  <input type="number" 
+                         name="boards[<%= board.id %>][max_posts]" 
+                         value="<%= board.max_posts %>"
+                         min="1" max="50"
+                         style="width: 70px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; text-align: center; outline: none;">
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div style="display: flex; justify-content: flex-end;">
+      <button type="submit" 
+              style="display: inline-flex; align-items: center; padding: 12px 24px; font-size: 14px; font-weight: 500; background: linear-gradient(135deg, var(--primary-color, #3b82f6) 0%, #2563eb 100%); color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);">
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        설정 저장
+      </button>
+    </div>
+  <% end %>
+<% end %>
