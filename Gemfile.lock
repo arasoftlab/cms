@@ -346,7 +346,7 @@ GEM
       logger
     rubyzip (3.2.2)
     securerandom (0.4.1)
-    snmp (1.3.3)
+    snmp (1.3.4)
     solid_cable (3.0.12)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -588,7 +588,7 @@ CHECKSUMS
   ruby-vips (2.3.0) sha256=e685ec02c13969912debbd98019e50492e12989282da5f37d05f5471442f5374
   rubyzip (3.2.2) sha256=c0ed99385f0625415c8f05bcae33fe649ed2952894a95ff8b08f26ca57ea5b3c
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
-  snmp (1.3.3) sha256=ec50accc911054c42398adaea9e54b42fdc68fe90686383366e77b38c692be00
+  snmp (1.3.4) sha256=e42c4f70489b7e9867607d8f96d0edddd48c2f8d069c932034b1af29bdc833ba
   solid_cable (3.0.12) sha256=a168a54731a455d5627af48d8441ea3b554b8c1f6e6cd6074109de493e6b0460
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
   solid_queue (1.3.1) sha256=d9580111180c339804ff1a810a7768f69f5dc694d31e86cf1535ff2cd7a87428
